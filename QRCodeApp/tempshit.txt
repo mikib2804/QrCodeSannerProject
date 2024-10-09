@@ -1,0 +1,78 @@
+﻿// private Panel leftNavBar;
+// private Button btnOption1;
+// private Button btnOption2;
+
+// private Label label1;
+
+// protected override void Dispose(bool disposing)
+// {
+//     if (disposing && (components != null))
+//     {
+//         components.Dispose();
+//     }
+//     base.Dispose(disposing);
+// }
+
+// private void InitializeComponent()
+// {
+//     this.leftNavBar = new System.Windows.Forms.Panel();
+//     this.btnOption1 = new System.Windows.Forms.Button();
+//     this.btnOption2 = new System.Windows.Forms.Button();
+//     this.contentPanel = new System.Windows.Forms.Panel();
+//     this.label1 = new System.Windows.Forms.Label();
+//     this.SuspendLayout();
+
+//     // 
+//     // Form1
+//     // 
+//     this.Text = "My App";
+//     this.Size = new System.Drawing.Size(800, 600); // Medium size window
+//     this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+//     this.BackColor = System.Drawing.Color.FromArgb(208, 215, 222); // Light Gray using RGB
+
+//     // 
+//     // leftNavBar
+//     // 
+//     this.leftNavBar.Size = new System.Drawing.Size(150, this.Height);
+//     this.leftNavBar.Dock = System.Windows.Forms.DockStyle.Left;
+//     this.leftNavBar.BackColor = System.Drawing.Color.FromArgb(56, 123, 199); // Navy Blue using RGB
+//     this.Controls.Add(this.leftNavBar);
+
+//     // 
+//     // btnOption1
+//     // 
+//     this.btnOption1.Text = "Option 1";
+//     this.btnOption1.Size = new System.Drawing.Size(150, 40);
+//     this.btnOption1.Location = new System.Drawing.Point(0, 50);
+//     this.btnOption1.Click += new System.EventHandler(this.btnShowFiles);
+//     this.leftNavBar.Controls.Add(this.btnOption1);
+
+
+//     // 
+//     // btnOption2
+//     // 
+//     this.btnOption2.Text = "Option 2";
+//     this.btnOption2.Size = new System.Drawing.Size(150, 40);
+//     this.btnOption2.Location = new System.Drawing.Point(0, 100);
+//     this.btnOption2.Click += new System.EventHandler(this.BtnOption2_Click);
+//     this.leftNavBar.Controls.Add(this.btnOption2);
+//     //label
+//     this.label1.AutoSize = true;
+//     this.label1.Location = new System.Drawing.Point(70, 150);
+//     this.label1.Name = "label1";
+//     this.label1.Size = new System.Drawing.Size(0, 13);
+//     this.label1.TabIndex = 1;
+//     this.Controls.Add(this.label1);
+
+//     // 
+//     // contentPanel
+//     // 
+//     this.contentPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+//     this.contentPanel.BackColor = System.Drawing.Color.FromArgb(128, 128, 128);
+//     this.Controls.Add(this.contentPanel);
+
+//     // 
+//     // Form1
+//     // 
+//     this.ResumeLayout(false);
+// }
