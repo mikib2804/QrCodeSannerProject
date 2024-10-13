@@ -1,5 +1,6 @@
 using System.Diagnostics.Metrics;
 using System.Reflection;
+using System.Windows.Forms;
 //using static MyWinFormsApp.FormMakeImgDisplay;
 namespace MyWinFormsApp
 {
@@ -107,6 +108,7 @@ namespace MyWinFormsApp
             btnQrToText.Size = new Size(150, 40);
             btnQrToText.TabIndex = 5;
             btnQrToText.Text = "Generate Qr ToText";
+            btnQrToText.Click += btnQrToText_Click;
             // 
             // loadImagesButton
             // 
@@ -118,7 +120,8 @@ namespace MyWinFormsApp
             loadImagesButton.Size = new Size(150, 40);
             loadImagesButton.TabIndex = 5;
             loadImagesButton.Text = "Load Images Button ";
-            loadImagesButton.Click += ShowTheQrList;
+            //loadImagesButton.Click += ShowTheQrList;
+            loadImagesButton.Click += showEditedQrFolders;
             // 
             // btnCloseBar
             // 
@@ -193,6 +196,7 @@ namespace MyWinFormsApp
             displayProgramImg.Name = "displayProgramImg";
             displayProgramImg.Size = new Size(87, 85);
             displayProgramImg.TabIndex = 8;
+            displayProgramImg.Click += displayProgramImg_Click;
             // 
             // contentPanel
             // 
@@ -225,6 +229,7 @@ namespace MyWinFormsApp
             // 
             // flowLayoutPanel
             // 
+            flowLayoutPanel.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             flowLayoutPanel.AutoScroll = true;
             flowLayoutPanel.Location = new Point(184, 0);
             flowLayoutPanel.Name = "flowLayoutPanel";
@@ -234,19 +239,27 @@ namespace MyWinFormsApp
             // 
             // FormCheckTwo
             // 
+            this.FormBorderStyle = FormBorderStyle.FixedSingle; // Prevent resizing
+            this.MaximizeBox = false; // Optionally, disable the maximize button
             BackColor = Color.FromArgb(208, 215, 222);
             ClientSize = new Size(1430, 700);
-            Controls.Add(flowLayoutPanel);
             Controls.Add(leftNavBar);
             Controls.Add(lab_label1);
+            Controls.Add(flowLayoutPanel);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FormCheckTwo";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "My App";
+            Load += FormCheckTwo_Load;
             leftNavBar.ResumeLayout(false);
             leftNavBar.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
+
+        //private Panel folderSelectPanel;
+        //private Button button1;
+        //private Label dropFilesLabel;
+        //private Button selectFolderButton;
     }
 }

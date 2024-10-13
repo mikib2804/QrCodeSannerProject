@@ -20,6 +20,10 @@ namespace MyWinFormsApp
         string clickedFileName;
         string textData;
         List<string> spitedFile = new List<string>();
+        public GetQRcode()
+        {
+
+        }
         public GetQRcode(string clickedFileName, string textData)
         {
             this.textData = textData;
@@ -75,39 +79,49 @@ namespace MyWinFormsApp
                 createBitMapImage(qrCodeAsAsciiArtArr[chunk], chunk);
             }
         }
+        public void checkIfTheFolderExists(string folder)
+        {
+            if (!Directory.Exists(folder))
+            {
+                Directory.CreateDirectory(folder);
+                Console.WriteLine($"Created directory: {folder}");
+            }
+        }
         private void createBitMapImage(string qrCodeData, int chunk)
         {
             Font font = new Font("Courier New", 12, FontStyle.Regular, GraphicsUnit.Pixel);
             SizeF textSize;
-            string relativeDirectory = "../../testQr/";
+            string baseUrl = AppDomain.CurrentDomain.BaseDirectory;
+            DirectoryInfo dirInfo = new DirectoryInfo(baseUrl);
+            string lastFolderName = dirInfo.Name;//get the selected folder name
+            string baseUrlConcat = Path.GetFullPath(Path.Combine(baseUrl, "..", "..",".."));
+            //string relativeDirectory = "../../testQr/";
+            string relativeDirectory = Path.Combine(baseUrlConcat, "testQr");
+            checkIfTheFolderExists(relativeDirectory);
             // string fileName = String.Format("ImageQR_Code{0}.jpg", chunk);
             string fileName = String.Format("{0}{1}.jpg", this.clickedFileName, chunk);
-
+            relativeDirectory = Path.Combine(relativeDirectory, lastFolderName);
             // string fileName = "ImageQR_Code{chank}.jpg";
             string fullPath = Path.Combine(relativeDirectory, fileName);
             using (Bitmap tempBitmap = new Bitmap(1, 1))
             {
-                using (Graphics g = Graphics.FromImage(tempBitmap))
+                using (Graphics imageBinaryGraphics = Graphics.FromImage(tempBitmap))
                 {
-                    textSize = g.MeasureString(qrCodeData, font);
+                    textSize = imageBinaryGraphics.MeasureString(qrCodeData, font);
 
                 }
             }
             using (Bitmap bitmap = new Bitmap((int)textSize.Width, (int)textSize.Height))
             {
-                using (Graphics g = Graphics.FromImage(bitmap))
+                using (Graphics imageBinaryGraphics = Graphics.FromImage(bitmap))
                 {
-                    g.Clear(Color.White);
+                    imageBinaryGraphics.Clear(Color.White);
                     using (Brush textBrush = new SolidBrush(Color.Black))
                     {
-                        g.DrawString(qrCodeData, font, textBrush, new Point(-30, 0));
+                        imageBinaryGraphics.DrawString(qrCodeData, font, textBrush, new Point(-30, 0));
                     }
                 }
-                if (!Directory.Exists(relativeDirectory))
-                {
-                    Directory.CreateDirectory(relativeDirectory);
-                    Console.WriteLine($"Created directory: {relativeDirectory}");
-                }
+                checkIfTheFolderExists(relativeDirectory);
                 bitmap.Save(fullPath, ImageFormat.Png);//saves the image in "ImageQR_Code{0}.jpg", chunk
 
             }
@@ -123,7 +137,7 @@ namespace MyWinFormsApp
             // Measure the byte size of the string
             int byteCount = Encoding.UTF8.GetByteCount(input);
 
-            // If the string fits within the byte limit, add it to the result and return
+            // If the string fits within the byte limit, add it to the result and break
             if (byteCount <= byteLimit)
             {
                 result.Add(input);
