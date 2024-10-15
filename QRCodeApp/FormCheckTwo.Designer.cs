@@ -1,3 +1,4 @@
+using QRCodeApp.Properties;
 using System.Diagnostics.Metrics;
 using System.Reflection;
 using System.Windows.Forms;
@@ -9,8 +10,6 @@ namespace MyWinFormsApp
         private System.ComponentModel.IContainer components = null;
         private Button btnQrToText;
         private Label lab_ProjectTl;
-        private Button btnShowAllQrFiles;
-        private Button btnTreeView;
         private Label labLineStyle;
         private Button btnShowF_Files;
         private Panel leftNavBar;
@@ -22,7 +21,9 @@ namespace MyWinFormsApp
         private Panel contentPanel;
         private Label lab_label1;
         private Button loadImagesButton;
-        private FlowLayoutPanel flowLayoutPanel;//not Shure if its the correct type
+        private FlowLayoutPanel flowLayoutPanel;
+        private Label created_By;
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -35,9 +36,7 @@ namespace MyWinFormsApp
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormCheckTwo));
-            btnTreeView = new Button();
             btnShowF_Files = new Button();
-            btnShowAllQrFiles = new Button();
             btnShowQr = new Button();
             btnQrToText = new Button();
             loadImagesButton = new Button();
@@ -49,79 +48,53 @@ namespace MyWinFormsApp
             displayProgramImg = new Label();
             contentPanel = new Panel();
             leftNavBar = new Panel();
+            created_By = new Label();
             flowLayoutPanel = new FlowLayoutPanel();
             leftNavBar.SuspendLayout();
             SuspendLayout();
-            // 
-            // btnTreeView
-            // 
-            btnTreeView.Cursor = Cursors.Hand;
-            btnTreeView.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnTreeView.ForeColor = SystemColors.HighlightText;
-            btnTreeView.Location = new Point(12, 331);
-            btnTreeView.Name = "btnTreeView";
-            btnTreeView.Size = new Size(150, 40);
-            btnTreeView.TabIndex = 1;
-            btnTreeView.Text = "Show folder Tree view";
             // 
             // btnShowF_Files
             // 
             btnShowF_Files.Cursor = Cursors.Hand;
             btnShowF_Files.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnShowF_Files.ForeColor = SystemColors.HighlightText;
-            btnShowF_Files.Location = new Point(12, 268);
+            btnShowF_Files.Location = new Point(12, 323);
             btnShowF_Files.Name = "btnShowF_Files";
             btnShowF_Files.Size = new Size(150, 40);
             btnShowF_Files.TabIndex = 0;
             btnShowF_Files.Text = "Show Folder Files";
             btnShowF_Files.Click += btnShowFiles;
             // 
-            // btnShowAllQrFiles
-            // 
-            btnShowAllQrFiles.Cursor = Cursors.Hand;
-            btnShowAllQrFiles.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnShowAllQrFiles.ForeColor = SystemColors.HighlightText;
-            btnShowAllQrFiles.Location = new Point(12, 390);
-            btnShowAllQrFiles.Name = "btnShowAllQrFiles";
-            btnShowAllQrFiles.Size = new Size(150, 40);
-            btnShowAllQrFiles.TabIndex = 4;
-            btnShowAllQrFiles.Text = "Show All Qr  Files";
-            // 
             // btnShowQr
             // 
-            btnShowQr.Cursor = Cursors.Hand;
-            btnShowQr.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnShowQr.ForeColor = SystemColors.HighlightText;
-            btnShowQr.Location = new Point(12, 450);
+            btnShowQr.Location = new Point(0, 0);
             btnShowQr.Name = "btnShowQr";
-            btnShowQr.Size = new Size(150, 40);
-            btnShowQr.TabIndex = 5;
-            btnShowQr.Text = "Generate Qr ToText";
+            btnShowQr.Size = new Size(75, 23);
+            btnShowQr.TabIndex = 0;
             // 
             // btnQrToText
             // 
             btnQrToText.Cursor = Cursors.Hand;
             btnQrToText.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnQrToText.ForeColor = SystemColors.HighlightText;
-            btnQrToText.Location = new Point(12, 450);
+            btnQrToText.Location = new Point(12, 388);
             btnQrToText.Name = "btnQrToText";
             btnQrToText.Size = new Size(150, 40);
             btnQrToText.TabIndex = 5;
-            btnQrToText.Text = "Generate Qr ToText";
-            btnQrToText.Click += btnQrToText_Click;
+            btnQrToText.Text = "Generate Qr From Text";
+            btnQrToText.Click += QrFromText_Click;
             // 
             // loadImagesButton
             // 
             loadImagesButton.Cursor = Cursors.Hand;
             loadImagesButton.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
             loadImagesButton.ForeColor = SystemColors.HighlightText;
-            loadImagesButton.Location = new Point(12, 510);
+            loadImagesButton.Location = new Point(12, 449);
             loadImagesButton.Name = "loadImagesButton";
             loadImagesButton.Size = new Size(150, 40);
             loadImagesButton.TabIndex = 5;
             loadImagesButton.Text = "Load Images Button ";
-            //loadImagesButton.Click += ShowTheQrList;
-            loadImagesButton.Click += showEditedQrFolders;
+            loadImagesButton.Click += ShowTheQrList;
             // 
             // btnCloseBar
             // 
@@ -154,11 +127,11 @@ namespace MyWinFormsApp
             // 
             lab_ProjectTl.AutoSize = true;
             lab_ProjectTl.FlatStyle = FlatStyle.Flat;
-            lab_ProjectTl.Font = new Font("Microsoft Sans Serif", 14F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lab_ProjectTl.Font = new Font("Rockwell Nova", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lab_ProjectTl.ForeColor = Color.White;
-            lab_ProjectTl.Location = new Point(12, 32);
+            lab_ProjectTl.Location = new Point(12, 9);
             lab_ProjectTl.Name = "lab_ProjectTl";
-            lab_ProjectTl.Size = new Size(155, 58);
+            lab_ProjectTl.Size = new Size(161, 62);
             lab_ProjectTl.TabIndex = 2;
             lab_ProjectTl.Text = "File Scanner \r\n Application";
             lab_ProjectTl.Click += label2_Click;
@@ -180,7 +153,7 @@ namespace MyWinFormsApp
             labLineStyle2.AutoSize = true;
             labLineStyle2.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Underline, GraphicsUnit.Point, 0);
             labLineStyle2.ForeColor = Color.White;
-            labLineStyle2.Location = new Point(9, 217);
+            labLineStyle2.Location = new Point(12, 290);
             labLineStyle2.Name = "labLineStyle2";
             labLineStyle2.Size = new Size(148, 16);
             labLineStyle2.TabIndex = 4;
@@ -191,10 +164,10 @@ namespace MyWinFormsApp
             // 
             displayProgramImg.BackgroundImageLayout = ImageLayout.Center;
             displayProgramImg.FlatStyle = FlatStyle.Flat;
-            displayProgramImg.Image = (Image)resources.GetObject("displayProgramImg.Image");
-            displayProgramImg.Location = new Point(42, 129);
+            displayProgramImg.Image = Resources.ResizedImg;
+            displayProgramImg.Location = new Point(3, 122);
             displayProgramImg.Name = "displayProgramImg";
-            displayProgramImg.Size = new Size(87, 85);
+            displayProgramImg.Size = new Size(171, 168);
             displayProgramImg.TabIndex = 8;
             displayProgramImg.Click += displayProgramImg_Click;
             // 
@@ -211,15 +184,14 @@ namespace MyWinFormsApp
             // leftNavBar
             // 
             leftNavBar.BackColor = Color.FromArgb(56, 123, 199);
+            leftNavBar.Controls.Add(created_By);
             leftNavBar.Controls.Add(labLineStyle2);
             leftNavBar.Controls.Add(displayProgramImg);
             leftNavBar.Controls.Add(btnCloseBar);
             leftNavBar.Controls.Add(btnQrToText);
-            leftNavBar.Controls.Add(btnShowAllQrFiles);
             leftNavBar.Controls.Add(labLineStyle);
             leftNavBar.Controls.Add(lab_ProjectTl);
             leftNavBar.Controls.Add(btnShowF_Files);
-            leftNavBar.Controls.Add(btnTreeView);
             leftNavBar.Controls.Add(loadImagesButton);
             leftNavBar.Dock = DockStyle.Left;
             leftNavBar.Location = new Point(0, 0);
@@ -227,10 +199,24 @@ namespace MyWinFormsApp
             leftNavBar.Size = new Size(178, 700);
             leftNavBar.TabIndex = 0;
             // 
+            // created_By
+            // 
+            created_By.AutoSize = true;
+            created_By.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            created_By.ForeColor = Color.White;
+            created_By.Location = new Point(23, 605);
+            created_By.Name = "created_By";
+            created_By.Size = new Size(144, 40);
+            created_By.TabIndex = 9;
+            created_By.Text = "פותח על ידי תוה\"ן©\r\n    מערכות מידע  ";
+            created_By.Click += label1_Click;
+            // 
             // flowLayoutPanel
             // 
             flowLayoutPanel.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             flowLayoutPanel.AutoScroll = true;
+            flowLayoutPanel.Font = new Font("Segoe UI Symbol", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            flowLayoutPanel.ForeColor = Color.White;
             flowLayoutPanel.Location = new Point(184, 0);
             flowLayoutPanel.Name = "flowLayoutPanel";
             flowLayoutPanel.Size = new Size(1245, 700);
@@ -239,17 +225,17 @@ namespace MyWinFormsApp
             // 
             // FormCheckTwo
             // 
-            this.FormBorderStyle = FormBorderStyle.FixedSingle; // Prevent resizing
-            this.MaximizeBox = false; // Optionally, disable the maximize button
             BackColor = Color.FromArgb(208, 215, 222);
             ClientSize = new Size(1430, 700);
             Controls.Add(leftNavBar);
             Controls.Add(lab_label1);
             Controls.Add(flowLayoutPanel);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             Icon = (Icon)resources.GetObject("$this.Icon");
+            MaximizeBox = false;
             Name = "FormCheckTwo";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "My App";
+            Text = "File Scanner App";
             Load += FormCheckTwo_Load;
             leftNavBar.ResumeLayout(false);
             leftNavBar.PerformLayout();
@@ -257,9 +243,8 @@ namespace MyWinFormsApp
             PerformLayout();
         }
 
-        //private Panel folderSelectPanel;
-        //private Button button1;
-        //private Label dropFilesLabel;
-        //private Button selectFolderButton;
+        
+
+        
     }
 }

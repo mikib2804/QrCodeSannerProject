@@ -27,10 +27,8 @@ namespace MyWinFormsApp
         {
             string[] files = Directory.GetFiles(this.folderPath);
 
-            // Create a HashSet to store unique file types (extensions)
             HashSet<string> fileTypes = new HashSet<string>();
 
-            // Iterate through the files and collect their extensions
             foreach (var file in files)
             {
                 string extension = Path.GetExtension(file);

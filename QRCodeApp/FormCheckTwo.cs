@@ -24,8 +24,6 @@ namespace MyWinFormsApp
         public FormCheckTwo()
         {
             InitializeComponent();
-            //loadImagesButton.Click += (s, e) => LoadImages();//dont work
-
         }
         private string[] FolderFilesList;
         private FlowLayoutPanel mainGridPanel;
@@ -42,7 +40,7 @@ namespace MyWinFormsApp
             dialog.InitialDirectory = "C:\\Users";
             dialog.IsFolderPicker = true;
             dialog.RestoreDirectory = true;
-            dialog.AllowNonFileSystemItems=true; //to show zip
+            dialog.AllowNonFileSystemItems = true; //to show zip
             //this.WindowState = FormWindowState.Maximized;
             if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
             {
@@ -60,13 +58,11 @@ namespace MyWinFormsApp
                 MessageBox.Show(message);
             }
             this.Size = new System.Drawing.Size(1430, 700);
-            
+
         }
         private void CreateComponents(string[] items)
         {
-            // Clear previous components
             this.flowLayoutPanel.Controls.Clear();
-            // Loop through each item and create a label for each
 
             flowLayoutPanel.FlowDirection = FlowDirection.TopDown;
             mainGridPanel = new FlowLayoutPanel
@@ -81,26 +77,17 @@ namespace MyWinFormsApp
             };
             titleLabel = new Label
             {
-                BackColor = Color.LightGray,         // Background color
-                ForeColor = Color.Black,         // Text color
-                Cursor = Cursors.Hand,             // Set cursor to pointer (hand) on hover
-                TextAlign = ContentAlignment.MiddleCenter, // Center the text
+                BackColor = Color.LightGray,         
+                ForeColor = Color.Black,         
+                Cursor = Cursors.Hand,             
+                TextAlign = ContentAlignment.MiddleCenter, 
                 Padding = new Padding(10),
                 Text = "File Data Content",
                 AutoSize = true,
                 Margin = new Padding(5),
-                Anchor = AnchorStyles.None, // This allows it to move freely within the panel
+                Anchor = AnchorStyles.None, 
             };
-            //FlowLayoutPanel selectGridPanel = new FlowLayoutPanel
-            //{
-            //    AutoScroll = true,
-            //    Location = new Point(184, 0),
-            //    Name = "flowLayoutPanelInner",
-            //    Size = new Size(1000, 600),
-            //    TabIndex = 2,
-            //    FlowDirection = FlowDirection.TopDown,
-            //    //BackColor = Color.Green,
-            //};
+           
 
             folderSelectPanel = new Panel
             {
@@ -128,57 +115,45 @@ namespace MyWinFormsApp
                 path.AddArc(0, folderSelectPanel.Height - radius, radius, radius, 90, 90); // Bottom-left corner
                 path.CloseAllFigures();
                 folderSelectPanel.Region = new Region(path);
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; // Smooth the drawing
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; 
             };
-            //folderSelectPanel.Left = (mainGridPanel.Width - folderSelectPanel.Width) / 2; // Manually set horizontal center position
-            folderSelectPanel.Paint += panel1_Paint; // Attach Paint event handler
-
-            // Create button1
+            folderSelectPanel.Paint += panel1_Paint; 
             ShowImageUpload = new Label
             {
-                BackgroundImage = QRCodeApp.Properties.Resources.upload, // Set the background image for button1
-                //FlatAppearance = { BorderSize = 0 }, // Remove button border
-                FlatStyle = FlatStyle.Flat, // Set button style to flat
-                Location = new Point(181, 29), // Set button location
-                Name = "button1", // Name of the button
-                Size = new Size(132, 124), // Set button size
-                TabIndex = 0, // Set tab order
-                //UseVisualStyleBackColor = true // Use default visual styles for the button
+                BackgroundImage = QRCodeApp.Properties.Resources.upload, 
+                FlatStyle = FlatStyle.Flat, 
+                Location = new Point(181, 29), 
+                Name = "button1", 
+                Size = new Size(132, 124), 
+                TabIndex = 0, 
             };
-
-
-            // Create selectFolderButton
             selectFolderButton = new Button
             {
                 Cursor = Cursors.Hand,
-                BackColor = Color.RoyalBlue, // Set button background color to Royal Blue
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold), // Set button font and style
-                ForeColor = Color.Transparent, // Set button text color
-                Location = new Point(135, 171), // Set button location
-                Name = "selectFolderButton", // Name of the button
-                Size = new Size(225, 50), // Set button size
-                TabIndex = 1, // Set tab order
-                Text = "Select", // Set button text
-                UseVisualStyleBackColor = false // Disable default visual styles (since custom background is set)
+                BackColor = Color.RoyalBlue,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold), 
+                ForeColor = Color.Transparent, 
+                Location = new Point(135, 171), 
+                Name = "selectFolderButton",
+                Size = new Size(225, 50),
+                TabIndex = 1,
+                Text = "Select",
+                UseVisualStyleBackColor = false 
 
             };
 
-
-            // Create dropFilesLabel
             dropFilesLabel = new Label
             {
-                AutoSize = true, // Allow the label to adjust size to fit content
-                BackColor = Color.White, // Set background color to white
-                Font = new Font("Segoe UI", 12F), // Set label font and style
-                Location = new Point(168, 224), // Set label location
-                Name = "dropFilesLabel", // Name of the label
+                AutoSize = true, 
+                BackColor = Color.White, 
+                Font = new Font("Segoe UI", 12F), 
+                Location = new Point(168, 224), 
+                Name = "dropFilesLabel", 
                 ForeColor = Color.Blue,
-                Size = new Size(197, 28), // Set label size
-                TabIndex = 2, // Set tab order
-                Text = "OR DROP FOLDER HERE" // Set label text
+                Size = new Size(197, 28), 
+                TabIndex = 2, 
+                Text = "OR DROP FOLDER HERE" ,
             };
-
-            // Add controls to folderSelectPanel
             folderSelectPanel.Controls.Add(dropFilesLabel);
             folderSelectPanel.Controls.Add(selectFolderButton);
             folderSelectPanel.Controls.Add(ShowImageUpload);
@@ -186,30 +161,7 @@ namespace MyWinFormsApp
             flowLayoutPanel.Controls.Add(mainGridPanel);
             mainGridPanel.Controls.Add(folderSelectPanel);
 
-            //mainGridPanel.Controls.Add(selectGridPanel);
-            //int counter = 400;
-            //foreach (var item in items)
-            //{
-            //    counter += 400;
-            //    Label label = new Label
-            //    {
-            //        BackColor = Color.LightGray,         // Background color
-            //        ForeColor = Color.Black,         // Text color
-            //        Cursor = Cursors.Hand,             // Set cursor to pointer (hand) on hover
-            //        TextAlign = ContentAlignment.MiddleCenter, // Center the text
-            //        Padding = new Padding(10),
-            //        Text = item,
-            //        AutoSize = true,
-            //        Margin = new Padding(5),
-            //        Anchor = AnchorStyles.None, // This allows it to move freely within the panel
-            //    };
-            //    label.Click += Label_Click;
-            //    // label.Click += (s, e) => { MessageBox.Show($"You clicked: {item}"); };
-            //    label.Cursor = Cursors.Hand;
-            //    //.Point(x,y)
-            //    //label.Location = new System.Drawing.Point(300, counter * 2);
-            //    //newPanel.Controls.Add(label); //commented the sow of files 
-            //}
+           
         }
 
         private void btnQrCreate(object sender, EventArgs e)//unused shit
@@ -246,7 +198,7 @@ namespace MyWinFormsApp
             string relativeDirectory = Path.Combine(baseUrlConcat, "testQr");
             objQRcode.checkIfTheFolderExists(relativeDirectory);
             string[] directories = Directory.GetDirectories(relativeDirectory);
-            string message="";
+            string message = "";
             foreach (string directory in directories)
             {
                 message += directory + "\n";
@@ -254,10 +206,11 @@ namespace MyWinFormsApp
             }
             MessageBox.Show($"You clicked:\n {message}");
             //tomorrow do add folders and display here
+            //and add git ignore 
         }
         private void ShowTheQrList(object sender, EventArgs e)
         {
-            FormMakeImgDisplay formMakeImgDisplay = new FormMakeImgDisplay();
+
             this.flowLayoutPanel.Controls.Clear();
             this.contentPanel.Controls.Clear();
             flowLayoutPanel.FlowDirection = FlowDirection.LeftToRight;
@@ -268,12 +221,28 @@ namespace MyWinFormsApp
                 Name = "flowLayoutPanelInner",
                 Size = new Size(1245, 700),
                 TabIndex = 2,
-                //BackColor = Color.Green,
-                //FlowDirection = FlowDirection.TopDown,
+           
             };
             flowLayoutPanel.Controls.Add(newQrPanel);
-
-            formMakeImgDisplay.LoadImages(newQrPanel, this.contentPanel);
+            FormMakeImgDisplay formMakeImgDisplay = new FormMakeImgDisplay(newQrPanel, this.contentPanel);
+            formMakeImgDisplay.SowFoldersImages();//displays the qr images 
+        }
+        private void QrFromText_Click(object sender, EventArgs e)
+        {
+            flowLayoutPanel.Controls.Clear();
+            FlowLayoutPanel TextBoxViewPanel = new FlowLayoutPanel
+            {
+                AutoScroll = true,
+                Location = new Point(184, 0),
+                Name = "flowLayoutPanelInner",
+                Size = new Size(1200, 670),
+                TabIndex = 2,
+                BackColor = Color.LightSlateGray,
+                FlowDirection = FlowDirection.TopDown,
+            };
+            flowLayoutPanel.Controls.Add(TextBoxViewPanel);
+            TextToQrGen textToQrGen = new TextToQrGen();
+            textToQrGen.CreateFilesDisplay(TextBoxViewPanel);
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -346,12 +315,14 @@ namespace MyWinFormsApp
 
         }
 
-        private void btnQrToText_Click(object sender, EventArgs e)
+
+
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
 
         }
 
-        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        private void label1_Click(object sender, EventArgs e)
         {
 
         }

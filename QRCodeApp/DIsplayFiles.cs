@@ -43,42 +43,7 @@ namespace QRCodeApp
         }
         public void CreateFilesDisplay(FlowLayoutPanel mainGridPanel)
         {
-            //    FlowLayoutPanel selectGridPanel = new FlowLayoutPanel
-            //    {
-            //        AutoScroll = true,
-            //        Location = new Point(184, 0),
-            //        Name = "flowLayoutPanelInner",
-            //        Size = new Size(1000, 600),
-            //        TabIndex = 2,
-            //        FlowDirection = FlowDirection.TopDown,
-            //        //BackColor = Color.Green,
-            //    };
-            //    mainGridPanel.Controls.Add(selectGridPanel);
-
-            //    int counter = 400;
-            //    foreach (var item in items)
-            //    {
-            //        counter += 400;
-            //        Label label = new Label
-            //        {
-            //            BackColor = Color.LightGray,         // Background color
-            //            ForeColor = Color.Black,         // Text color
-            //            Cursor = Cursors.Hand,             // Set cursor to pointer (hand) on hover
-            //            TextAlign = ContentAlignment.MiddleCenter, // Center the text
-            //            Padding = new Padding(10),
-            //            Text = item,
-            //            AutoSize = true,
-            //            Margin = new Padding(5),
-            //            Anchor = AnchorStyles.None, // This allows it to move freely within the panel
-            //        };
-            //        label.Click += Label_Click;
-            //        //label.Click += (s, e) => { MessageBox.Show($"You clicked: {item}"); };
-            //        label.Cursor = Cursors.Hand;
-            //        //.Point(x,y)
-            //        //label.Location = new System.Drawing.Point(300, counter * 2);
-            //        selectGridPanel.Controls.Add(label); //commented the sow of files 
-            //    }
-            //}
+           
             FlowLayoutPanel selectGridPanel = new FlowLayoutPanel
             {
                 AutoScroll = true,
@@ -88,8 +53,6 @@ namespace QRCodeApp
                 Size = new Size(900, 600),
                 TabIndex = 2,
                 FlowDirection = FlowDirection.TopDown,
-                //BackColor = Color.Green,
-                //BackColor = Color.Transparent,
                 BackColor = Color.SlateGray,
 
                 Margin = new Padding(
@@ -132,7 +95,6 @@ namespace QRCodeApp
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; // Smooth the drawing
             };
 
-            //folderSelectPanel.Left = (mainGridPanel.Width - folderSelectPanel.Width) / 2; // Manually set horizontal center position
             ///
             //Button-btn_generateQRFromSelectedFiles
             ///
@@ -150,11 +112,9 @@ namespace QRCodeApp
                 10  // Bottom padding
                 );
 
-            // Apply color styles
             btn_generateQRFromSelectedFiles.BackColor = Color.FromArgb(56, 123, 199);
             btn_generateQRFromSelectedFiles.ForeColor = Color.White;
 
-            // Remove default border and apply flat style
             btn_generateQRFromSelectedFiles.FlatStyle = FlatStyle.Flat;
             btn_generateQRFromSelectedFiles.FlatAppearance.BorderSize = 0;
             ///
@@ -173,7 +133,6 @@ namespace QRCodeApp
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; // Smooth the drawing
             };
             selectGridPanel.Controls.Add(btn_generateQRFromSelectedFiles);
-            //need to add a function to create from selected files a qr codes to selected folder
 
             btn_generateQRFromSelectedFiles.Click += (s, e) => {
                 
@@ -184,22 +143,16 @@ namespace QRCodeApp
                     string fileContent = getListOfFiles.GetFileContent(item);//gets the file content of the selected list
                     MessageBox.Show($"files that u selected converted Successfully: \n {fileContent}");
                     string itemSliced = Path.GetFileName(item);
-                createQrFolderByFiles(itemSliced, fileContent);
+                createQrFolderByFiles(item, fileContent);//fixed
                     message += item + "\n";
-                    //Console.WriteLine(checkedListBox.CheckedItems[i]);
                 }
                 MessageBox.Show($"You clicked:\n {message}"); };
-
-            // Add the CheckedListBox to the form
-            //label.Click += (s, e) => { MessageBox.Show($"You clicked: {item}"); };
         }
         private void createQrFolderByFiles(string nameOfClickedFile, string fileContent)
         {
             
             GetQRcode QRcodeobj = new GetQRcode(nameOfClickedFile, fileContent);
             QRcodeobj.createQrFromList();
-
-
         }
 
     }
