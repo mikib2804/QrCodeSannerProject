@@ -1,6 +1,8 @@
 
 
+using QRCodeApp;
 using QRCodeApp.Properties;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace MyWinFormsApp
@@ -13,14 +15,17 @@ namespace MyWinFormsApp
         private Panel contentPanel;
         private string folderSelectedName;
         private string baseFolderName;
-        public FormMakeImgDisplay(FlowLayoutPanel flowLayoutPanel, Panel contentPanel)
+        public FormMakeImgDisplay(FlowLayoutPanel flowLayoutPanel, Panel contentPanel,string folderSelectedName="empty")
         {
-            this.flowLayoutPanel = flowLayoutPanel;
+            this.folderSelectedName = folderSelectedName;
+            this.flowLayoutPanel = flowLayoutPanel;//this
             this.contentPanel = contentPanel;
         }
+
         public delegate void ImageDisplayDelegate(object sender, EventArgs e, string folderSelectedName);
         private void DisplayImages(string[] QRedFolders,Image useImage, ImageDisplayDelegate displayFunc)
         {
+
             foreach (var folderEdited in QRedFolders)
             {
                 Panel localPanel = new Panel
@@ -42,7 +47,7 @@ namespace MyWinFormsApp
                 pictureBox.Click += (sender, e) => {
                     if (displayFunc.Method.Name.Equals(nameof(SowFileImages)))
                     {
-                        this.folderSelectedName=folderEdited;
+                        this.folderSelectedName = folderEdited;
 
                     }
                     else if (displayFunc.Method.Name.Equals(nameof(LoadQRImages)))
@@ -111,51 +116,173 @@ namespace MyWinFormsApp
             }
         }
 
+        public void ClickAnimation<T>(T ScanLayOut) where T : Control
+        {
+            // makes the click animation
+            Size originalSize = ScanLayOut.Size;
+            Point originalLocation = ScanLayOut.Location;
+            ScanLayOut.MouseDown += (s, e) =>
+            {
+                ScanLayOut.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
+                ScanLayOut.Location = new Point(originalLocation.X + (originalSize.Width - ScanLayOut.Width) / 2,
+                                                originalLocation.Y + (originalSize.Height - ScanLayOut.Height) / 2);
+            };
+            ScanLayOut.MouseUp += (s, e) =>
+            {
+                ScanLayOut.Size = originalSize;
+                ScanLayOut.Location = originalLocation;
+            };
+        }
+        public void ShowAsSlideShow(Control panelObj, string folderPath)
+        {
+            //contentPanel.Controls.Clear();
+            panelObj.Controls.Clear();
+            string[] imageFiles = ShowQrArr(folderPath);
+            string folderPathWithoutFilePath = Path.GetDirectoryName(folderPath);
+            QrSlideShowCommponent myControl = new QrSlideShowCommponent(imageFiles, folderPathWithoutFilePath, flowLayoutPanel, this.contentPanel);
+
+            myControl.Paint += (s, e) =>
+            {
+                int radius = 20;
+                GraphicsPath path = new GraphicsPath();
+                path.AddArc(0, 0, radius, radius, 180, 90); // Top-left corner
+                path.AddArc(myControl.Width - radius, 0, radius, radius, 270, 90); // Top-right corner
+                path.AddArc(myControl.Width - radius, myControl.Height - radius, radius, radius, 0, 90); // Bottom-right corner
+                path.AddArc(0, myControl.Height - radius, radius, radius, 90, 90); // Bottom-left corner
+                path.CloseAllFigures();
+                myControl.Region = new Region(path);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; // Smooth the drawing
+            };
+            //myControl.Size= new Size(panelObj.Width, panelObj.Height);
+            // Set properties if needed
+            //myControl.Location = new Point(10, 10); // Set location
+            //myControl.Size = new Size(200, 100); // Set size
+
+            // Add it to the form's Controls collection
+            panelObj.Controls.Add(myControl);
+        }
         public void LoadQRImages(object sender, EventArgs e,string folderPath)
         {
             contentPanel.Controls.Clear();
             flowLayoutPanel.Controls.Clear();
+            FlowLayoutPanel DisplayType = new FlowLayoutPanel
+            {
+                AutoScroll = true,
+                Location = new Point(180, 100),
+                Name = "flowLayoutPanelInner",
+                Size = new Size(flowLayoutPanel.Width-50, 35),
+                TabIndex = 2,
+                //BackColor = Color.Green,
+                BackColor = Color.Transparent,
+                //new Padding(left, top, right, bottom)
+
+                FlowDirection = FlowDirection.RightToLeft,
+            };
+
+            this.flowLayoutPanel.Controls.Add(DisplayType);
+            PictureBox slideshowbtn = new PictureBox
+            {
+                Image = (Image)Resources._interface,
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                Width = 30, // Set width
+                Height = DisplayType.Height-6, // Set height
+                //Location = new Point(500, 570),
+                Location = new Point(DisplayType.Width - DisplayType.Width, (DisplayType.Height - DisplayType.Height) / 2),
+                ForeColor = Color.White,
+                Cursor = Cursors.Hand,
+                Margin = new Padding(10, 4, 0, 0),
+
+
+            };
+            ClickAnimation(slideshowbtn);
+            PictureBox listedbtn = new PictureBox
+            {
+                Image = (Image)Resources.menu,
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                Width = 30, // Set width
+                Height = DisplayType.Height-6, // Set height
+                Location = new Point(500, 570),
+                ForeColor = Color.White,
+                Cursor = Cursors.Hand,
+            };
+            ClickAnimation(listedbtn);
+            FlowLayoutPanel DisplayAllQrPanel = new FlowLayoutPanel
+            {
+                AutoScroll = true,
+                //Location = new Point(180, 100),
+                Name = "flowLayoutPanelInner",
+                Size = new Size(flowLayoutPanel.Width - 7, flowLayoutPanel.Height - 60),
+                TabIndex = 2,
+                //VerticalScroll = false,
+                //BackColor = Color.Green,
+                BackColor = Color.Transparent,
+                //new Padding(left, top, right, bottom)
+            };
+
+            slideshowbtn.Click += (s, e) => ShowAsSlideShow(DisplayAllQrPanel, folderPath);
+
+            listedbtn.Click += (s, e) => displayQrListedOrder(folderPath, DisplayAllQrPanel);//this is the function that shows the qrs
+            DisplayType.Controls.Add(slideshowbtn);
+            DisplayType.Controls.Add(listedbtn);
+            flowLayoutPanel.Controls.Add(DisplayAllQrPanel);
+            displayQrListedOrder(folderPath, DisplayAllQrPanel);
+        }
+        private string[] ShowQrArr(string folderPath)
+        {
             if (Directory.Exists(folderPath))
             {
                 string[] imageFiles = Directory.GetFiles(folderPath, "*.png")
                                        .Concat(Directory.GetFiles(folderPath, "*.jpg"))
                                        .ToArray();
+                return imageFiles;
+            }
+            else
+            {
+                MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return [];
+            }
+                     
+        }
+        private void displayQrListedOrder(string folderPath, Control DisplayAllQrPanel)
+        {
+            DisplayAllQrPanel.Controls.Clear();
+            string[] imageFiles = ShowQrArr(folderPath);
 
                 foreach (var imageFile in imageFiles)
                 {
                     Panel localPanel = new Panel
                     {
-                        Width = 400,   
-                        Height = 440,  
-                        Margin = new Padding(5) 
+                        Width = 400,
+                        Height = 440,
+                        //Margin = new Padding(5) 
                     };
                     PictureBox pictureBox = new PictureBox
                     {
                         Image = Image.FromFile(imageFile),
-                        SizeMode = PictureBoxSizeMode.StretchImage, 
-                        Width = 400, 
-                        Height = 400, 
+                        SizeMode = PictureBoxSizeMode.StretchImage,
+                        Width = 400,
+                        Height = 400,
                         Dock = DockStyle.Top // Dock the image to the top of the panel
                     };
 
                     Label titleLabel = new Label
                     {
-                        Text = Path.GetFileName(imageFile), 
-                        TextAlign = ContentAlignment.MiddleCenter, 
-                        Dock = DockStyle.Bottom, 
-                        Font = new Font("Arial", 10, FontStyle.Regular), 
-                        Height = 30, 
-                        
-                        ForeColor = Color.Black 
+                        Text = Path.GetFileName(imageFile),
+                        TextAlign = ContentAlignment.MiddleCenter,
+                        Dock = DockStyle.Bottom,
+                        Font = new Font("Arial", 10, FontStyle.Regular),
+                        Height = 30,
+
+                        ForeColor = Color.Black
                     };
 
                     localPanel.Controls.Add(pictureBox);
                     localPanel.Controls.Add(titleLabel);
-                    flowLayoutPanel.Controls.Add(localPanel);
+                    DisplayAllQrPanel.Controls.Add(localPanel);
                 }
                 PictureBox stylishButton = new PictureBox
                 {
-                    Image= (Image)Resources.returnfile,
+                    Image = (Image)Resources.returnfile,
                     SizeMode = PictureBoxSizeMode.StretchImage,
                     Font = new Font("Segoe UI", 14, FontStyle.Bold), // Custom font and bold
                     BackColor = Color.Transparent, // Background color
@@ -164,13 +291,10 @@ namespace MyWinFormsApp
                     Location = new Point(150, 150), // Position in the form
                     Cursor = Cursors.Hand // Change cursor to hand on hover
                 };
-                stylishButton.Click += (sender, e) => SowFileImages(sender, e,this.folderSelectedName);
-                flowLayoutPanel.Controls.Add(stylishButton);
-            }
-            else
-            {
-                MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+                stylishButton.Click += (sender, e) => SowFileImages(sender, e, this.folderSelectedName);
+                DisplayAllQrPanel.Controls.Add(stylishButton);
+            
+           
         }
 
     }

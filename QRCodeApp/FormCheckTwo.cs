@@ -36,6 +36,7 @@ namespace MyWinFormsApp
 
         private void folderDisplay(object sender, EventArgs e)
         {
+            var originalBounds = this.Bounds;
             CommonOpenFileDialog dialog = new CommonOpenFileDialog();
             dialog.InitialDirectory = "C:\\Users";
             dialog.IsFolderPicker = true;
@@ -57,7 +58,11 @@ namespace MyWinFormsApp
                 dIsplayFiles.CreateFilesDisplay(flowLayoutPanel);
                 MessageBox.Show(message);
             }
-            this.Size = new System.Drawing.Size(1430, 700);
+            //this.Size = new System.Drawing.Size(1430, 700);
+            // Resume layout and restore original bounds of the app after the folder selection
+            this.ResumeLayout();
+            this.Bounds = originalBounds;
+            this.Refresh();
 
         }
         private void CreateComponents(string[] items)
@@ -77,17 +82,17 @@ namespace MyWinFormsApp
             };
             titleLabel = new Label
             {
-                BackColor = Color.LightGray,         
-                ForeColor = Color.Black,         
-                Cursor = Cursors.Hand,             
-                TextAlign = ContentAlignment.MiddleCenter, 
+                BackColor = Color.LightGray,
+                ForeColor = Color.Black,
+                Cursor = Cursors.Hand,
+                TextAlign = ContentAlignment.MiddleCenter,
                 Padding = new Padding(10),
                 Text = "File Data Content",
                 AutoSize = true,
                 Margin = new Padding(5),
-                Anchor = AnchorStyles.None, 
+                Anchor = AnchorStyles.None,
             };
-           
+
 
             folderSelectPanel = new Panel
             {
@@ -115,44 +120,44 @@ namespace MyWinFormsApp
                 path.AddArc(0, folderSelectPanel.Height - radius, radius, radius, 90, 90); // Bottom-left corner
                 path.CloseAllFigures();
                 folderSelectPanel.Region = new Region(path);
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; 
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             };
-            folderSelectPanel.Paint += panel1_Paint; 
+            folderSelectPanel.Paint += panel1_Paint;
             ShowImageUpload = new Label
             {
-                BackgroundImage = QRCodeApp.Properties.Resources.upload, 
-                FlatStyle = FlatStyle.Flat, 
-                Location = new Point(181, 29), 
-                Name = "button1", 
-                Size = new Size(132, 124), 
-                TabIndex = 0, 
+                BackgroundImage = QRCodeApp.Properties.Resources.upload,
+                FlatStyle = FlatStyle.Flat,
+                Location = new Point(181, 29),
+                Name = "button1",
+                Size = new Size(132, 124),
+                TabIndex = 0,
             };
             selectFolderButton = new Button
             {
                 Cursor = Cursors.Hand,
                 BackColor = Color.RoyalBlue,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold), 
-                ForeColor = Color.Transparent, 
-                Location = new Point(135, 171), 
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.Transparent,
+                Location = new Point(135, 171),
                 Name = "selectFolderButton",
                 Size = new Size(225, 50),
                 TabIndex = 1,
                 Text = "Select",
-                UseVisualStyleBackColor = false 
+                UseVisualStyleBackColor = false
 
             };
 
             dropFilesLabel = new Label
             {
-                AutoSize = true, 
-                BackColor = Color.White, 
-                Font = new Font("Segoe UI", 12F), 
-                Location = new Point(168, 224), 
-                Name = "dropFilesLabel", 
+                AutoSize = true,
+                BackColor = Color.White,
+                Font = new Font("Segoe UI", 12F),
+                Location = new Point(168, 224),
+                Name = "dropFilesLabel",
                 ForeColor = Color.Blue,
-                Size = new Size(197, 28), 
-                TabIndex = 2, 
-                Text = "OR DROP FOLDER HERE" ,
+                Size = new Size(197, 28),
+                TabIndex = 2,
+                Text = "OR DROP FOLDER HERE",
             };
             folderSelectPanel.Controls.Add(dropFilesLabel);
             folderSelectPanel.Controls.Add(selectFolderButton);
@@ -161,7 +166,7 @@ namespace MyWinFormsApp
             flowLayoutPanel.Controls.Add(mainGridPanel);
             mainGridPanel.Controls.Add(folderSelectPanel);
 
-           
+
         }
 
         private void btnQrCreate(object sender, EventArgs e)//unused shit
@@ -217,11 +222,13 @@ namespace MyWinFormsApp
             FlowLayoutPanel newQrPanel = new FlowLayoutPanel
             {
                 AutoScroll = true,
-                Location = new Point(184, 0),
+                Location = new Point(180, 100),
                 Name = "flowLayoutPanelInner",
-                Size = new Size(1245, 700),
+                Size = new Size(1238, 660),
                 TabIndex = 2,
-           
+                
+                //BackColor = Color.Green,
+
             };
             flowLayoutPanel.Controls.Add(newQrPanel);
             FormMakeImgDisplay formMakeImgDisplay = new FormMakeImgDisplay(newQrPanel, this.contentPanel);
@@ -323,6 +330,11 @@ namespace MyWinFormsApp
         }
 
         private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ScanLayOut_Click(object sender, EventArgs e)
         {
 
         }

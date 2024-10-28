@@ -24,7 +24,7 @@ namespace QRCodeApp
                 Name = "flowLayoutPanelInner",
                 Size = new Size(320, 650),
                 TabIndex = 2,
-                FlowDirection = FlowDirection.LeftToRight,s
+                FlowDirection = FlowDirection.LeftToRight,
                 BackColor = Color.WhiteSmoke,
                 
                 Margin = new Padding(
@@ -87,7 +87,7 @@ namespace QRCodeApp
                 Anchor = AnchorStyles.None,
                 Multiline = true, // Enable multiline to allow resizing
                 Width = 700, // Set width
-                Height = 570, // Set height
+                Height = 540, // Set height
                 Location = new Point(50, 50), 
                 Font = new Font("Arial", 12), 
                 ForeColor = Color.Black,
@@ -107,6 +107,8 @@ namespace QRCodeApp
                 BackColor = Color.Transparent,
 
             };
+
+            // Create a Submit button
             PictureBox submitButton = new PictureBox
             {
                 Image= (Image)Resources.qr_code_scan_1_,
@@ -123,7 +125,7 @@ namespace QRCodeApp
             {
 
                 RemoveLoadingGif(QRViewPanel);
-                GetQRcode getQRcode = new GetQRcode(largeTextBox.Text);
+                GetQRcode getQRcode = new GetQRcode("",largeTextBox.Text);
                 getQRcode.createQrFromTempList(QRViewPanel);
             };
             PictureBox ClearTrashButton = new PictureBox

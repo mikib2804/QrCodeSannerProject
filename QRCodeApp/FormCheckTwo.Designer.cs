@@ -1,5 +1,6 @@
 using QRCodeApp.Properties;
 using System.Diagnostics.Metrics;
+using System.Drawing.Drawing2D;
 using System.Reflection;
 using System.Windows.Forms;
 //using static MyWinFormsApp.FormMakeImgDisplay;
@@ -48,6 +49,7 @@ namespace MyWinFormsApp
             displayProgramImg = new Label();
             contentPanel = new Panel();
             leftNavBar = new Panel();
+            ScanLayOut = new Button();
             created_By = new Label();
             flowLayoutPanel = new FlowLayoutPanel();
             leftNavBar.SuspendLayout();
@@ -184,6 +186,7 @@ namespace MyWinFormsApp
             // leftNavBar
             // 
             leftNavBar.BackColor = Color.FromArgb(56, 123, 199);
+            leftNavBar.Controls.Add(ScanLayOut);
             leftNavBar.Controls.Add(created_By);
             leftNavBar.Controls.Add(labLineStyle2);
             leftNavBar.Controls.Add(displayProgramImg);
@@ -198,6 +201,38 @@ namespace MyWinFormsApp
             leftNavBar.Name = "leftNavBar";
             leftNavBar.Size = new Size(178, 700);
             leftNavBar.TabIndex = 0;
+            // 
+            // ScanLayOut
+            // 
+            ScanLayOut.BackColor = Color.Transparent;
+            ScanLayOut.BackgroundImage = Resources.videoEdit;
+            ScanLayOut.BackgroundImageLayout = ImageLayout.Stretch;
+            ScanLayOut.Cursor = Cursors.Hand;
+            ScanLayOut.FlatAppearance.BorderSize = 0;
+            ScanLayOut.FlatAppearance.MouseDownBackColor = Color.Transparent;
+            ScanLayOut.FlatAppearance.MouseOverBackColor = Color.Transparent;
+            ScanLayOut.FlatStyle = FlatStyle.Flat;
+            ScanLayOut.Font = new Font("Microsoft Sans Serif", 7.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            ScanLayOut.Location = new Point(32, 513);
+            ScanLayOut.Name = "ScanLayOut";
+            ScanLayOut.Size = new Size(119, 89);
+            ScanLayOut.TabIndex = 10;
+            ScanLayOut.UseVisualStyleBackColor = false;
+            // makes the click animation
+            Size originalSize = ScanLayOut.Size;
+            Point originalLocation = ScanLayOut.Location;
+            //ScanLayOut.MouseDown += (s, e) =>
+            //{
+            //    ScanLayOut.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
+            //    ScanLayOut.Location = new Point(originalLocation.X + (originalSize.Width - ScanLayOut.Width) / 2,
+            //                                    originalLocation.Y + (originalSize.Height - ScanLayOut.Height) / 2); 
+            //};
+            //ScanLayOut.MouseUp += (s, e) =>
+            //{
+            //    ScanLayOut.Size = originalSize;
+            //    ScanLayOut.Location = originalLocation; 
+            //};
+            ScanLayOut.Click += ScanLayOut_Click;
             // 
             // created_By
             // 
@@ -243,8 +278,6 @@ namespace MyWinFormsApp
             PerformLayout();
         }
 
-        
-
-        
+        private Button ScanLayOut;
     }
 }

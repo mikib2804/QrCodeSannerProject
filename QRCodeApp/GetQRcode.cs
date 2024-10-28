@@ -23,9 +23,12 @@ namespace MyWinFormsApp
         List<string> spitedFile = new List<string>();
         public GetQRcode()
         {
-
         }
-        public GetQRcode(string textData, string clickedFileName = "/testQr")
+        //public GetQRcode(string textData)
+        //{
+        //    this.textData= textData ;
+        //}
+        public GetQRcode(string clickedFileName = "/testQr", string textData = "Provide text Error ")//fixed here
         {
             this.textData = textData;
             this.filePathBase = clickedFileName;
@@ -49,6 +52,9 @@ namespace MyWinFormsApp
             {
                 MakeQr(textData);
             }
+            // QRCodeData qrCodeData = qrGenerator.CreateQrCode(textData, QRCodeGenerator.ECCLevel.Q);
+            // AsciiQRCode qrCode = new AsciiQRCode(qrCodeData);
+            // this.qrCodeAsAsciiArt = qrCode.GetGraphic(1);
 
             this.clickedFileName = Path.GetFileName(clickedFileName);
         }
@@ -58,6 +64,7 @@ namespace MyWinFormsApp
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(textToQr, QRCodeGenerator.ECCLevel.Q);
             AsciiQRCode qrCode = new AsciiQRCode(qrCodeData);
             this.qrCodeAsAsciiArtArr.Add(qrCode.GetGraphic(1));
+            // this.qrCodeAsAsciiArt = qrCode.GetGraphic(1);
 
         }
         public bool GetIsValidFile(string imageBytes)
@@ -100,7 +107,7 @@ namespace MyWinFormsApp
             PictureBox qrCodePictureBox = new PictureBox
             {
                 Width = 400,
-                Height = 400,
+                Height = 340,
                 SizeMode = PictureBoxSizeMode.StretchImage,
                 Dock = DockStyle.Top
             };
@@ -121,6 +128,8 @@ namespace MyWinFormsApp
                 using (Brush textBrush = new SolidBrush(Color.Black))
                 {
                     imageBinaryGraphics.DrawString(textFromTextBox, font, textBrush, new Point(-30, 0));
+
+                    //imageBinaryGraphics.DrawString(textFromTextBox, font, textBrush, new PointF(0, 0));
                 }
             }
             qrCodePictureBox.Image = bitmap;
@@ -138,8 +147,10 @@ namespace MyWinFormsApp
             //string relativeDirectory = "../../testQr/";
             string relativeDirectory = Path.Combine(baseUrlConcat, "testQr");
             checkIfTheFolderExists(relativeDirectory);
+            // string fileName = String.Format("ImageQR_Code{0}.jpg", chunk);
             string fileName = String.Format("{0}{1}.jpg", this.clickedFileName, chunk);
             relativeDirectory = Path.Combine(relativeDirectory, lastFolderName);
+            // string fileName = "ImageQR_Code{chank}.jpg";
             checkIfTheFolderExists(relativeDirectory);
             
                 relativeDirectory = Path.Combine(relativeDirectory, this.clickedFileName);//creates a new folder just for the file
@@ -175,9 +186,7 @@ namespace MyWinFormsApp
             {
                 return;
             }
-
             int byteCount = Encoding.UTF8.GetByteCount(input);
-
             if (byteCount <= byteLimit)
             {
                 result.Add(input);
