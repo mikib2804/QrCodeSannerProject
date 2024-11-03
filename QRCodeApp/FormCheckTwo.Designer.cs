@@ -218,20 +218,7 @@ namespace MyWinFormsApp
             ScanLayOut.Size = new Size(119, 89);
             ScanLayOut.TabIndex = 10;
             ScanLayOut.UseVisualStyleBackColor = false;
-            // makes the click animation
-            Size originalSize = ScanLayOut.Size;
-            Point originalLocation = ScanLayOut.Location;
-            //ScanLayOut.MouseDown += (s, e) =>
-            //{
-            //    ScanLayOut.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
-            //    ScanLayOut.Location = new Point(originalLocation.X + (originalSize.Width - ScanLayOut.Width) / 2,
-            //                                    originalLocation.Y + (originalSize.Height - ScanLayOut.Height) / 2); 
-            //};
-            //ScanLayOut.MouseUp += (s, e) =>
-            //{
-            //    ScanLayOut.Size = originalSize;
-            //    ScanLayOut.Location = originalLocation; 
-            //};
+            
             ScanLayOut.Click += ScanLayOut_Click;
             // 
             // created_By

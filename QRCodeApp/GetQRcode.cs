@@ -43,9 +43,12 @@ namespace MyWinFormsApp
                 foreach (var textChunk in spitedFile)
                 {
                     counter++;
-                    Console.WriteLine($"Chunk{counter} in size{textChunk.Length}: {textChunk}");
+                    string hashing = "QRH_SQr108";
+                    string NumberedtextFile = $"[id:{counter},hashing:{hashing}]\n{textChunk}";
+                    //string NumberedtextFile = $"[{counter},{hashing}]\n{textChunk}";
+                    Console.WriteLine($"Chunk{counter} in size{textChunk.Length}: {NumberedtextFile}");
 
-                    MakeQr(textChunk);
+                    MakeQr(NumberedtextFile);
                 }
             }
             else

@@ -1,0 +1,461 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using ZXing.QrCode.Internal;
+using System.Runtime.InteropServices;
+using AForge.Video;
+using AForge.Video.DirectShow;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using ZXing;
+using Aspose.BarCode.BarCodeRecognition;
+using ZXing.Windows.Compatibility;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace QRCodeApp
+{
+    public partial class QrRecognitionView : UserControl
+    {
+        private FilterInfoCollection videoDevices;
+        private VideoCaptureDevice videoSource = null;
+        List<int> idArr = new List<int>();
+        private bool DeviceExist = false;
+        private string tetxFromQr = "";
+        Control flowLayoutPanel;
+        List<string> stringList = new List<string>();
+        private System.Windows.Forms.Timer timer;
+        private int counter = 0;
+        public QrRecognitionView(Control flowLayoutPanel)
+        {
+            this.flowLayoutPanel = flowLayoutPanel;
+            InitializeComponent();
+            ClickAnimation(downalodTextFileIcon);
+            ClickAnimation(startCamScanIcon);
+            ClickAnimation(plusIcon);
+            ClickAnimation(minusIcon);
+            ClickAnimation(closewindowIcon);
+            ClickAnimation(cleanText);
+            ClickAnimation(chooseDevice);
+            ClickAnimation(loadingGif);
+            ClickAnimation(folderizeButton);
+            ClickAnimation(addNewTextFile);
+            ClickAnimation(CreatFolderButton);
+            roundedCorner(addFilePanel2);
+            roundedCorner(CameraViewPanel);
+            roundedCorner(textFilesShow);
+            roundedCorner(qrScanWindowPanel);
+            roundedCorner(resizePanel);
+            roundedCorner(contant_MakeFolderPanel);
+            roundedCorner(allcontant_FolderPanel);
+            roundedCorner(QrFileTextBox);
+            getCamList();
+
+            //timer = new System.Windows.Forms.Timer();
+            //timer.Interval = 2; 
+            var timer = new System.Windows.Forms.Timer()
+            {
+                Interval = 5000 //ms
+            };
+
+            timer.Tick += Timer_Tick;
+            timer.Start();
+
+
+        }
+        private bool AreImagesEqual(Image img1, Image img2)
+        {
+            if (img1 == null || img2 == null)
+                return false;
+
+            using (var ms1 = new MemoryStream())
+            using (var ms2 = new MemoryStream())
+            {
+                img1.Save(ms1, System.Drawing.Imaging.ImageFormat.Png);
+                img2.Save(ms2, System.Drawing.Imaging.ImageFormat.Png);
+
+                byte[] img1Bytes = ms1.ToArray();
+                byte[] img2Bytes = ms2.ToArray();
+
+                return img1Bytes.SequenceEqual(img2Bytes);
+            }
+        }
+        public async void Timer_Tick(object sender, EventArgs e)
+        {
+            Console.WriteLine(loadingGif.Image);
+            if (loadingGif.Image == null) { return; }
+            if (AreImagesEqual(loadingGif.Image, Properties.Resources._checked))
+            {
+                loadingGif.Image = Properties.Resources.loading_7528_256;
+            }
+        }
+        private void InitializeCamera()
+        {
+            videoDevices = new FilterInfoCollection(FilterCategory.VideoInputDevice);
+            if (videoDevices.Count > 0)
+            {
+                //videoSource = new VideoCaptureDevice(videoDevices[0].MonikerString);
+                videoSource = new VideoCaptureDevice(videoDevices[comboBoxSelectCam.SelectedIndex].MonikerString);
+                videoSource.NewFrame += new NewFrameEventHandler(VideoSource_NewFrame);
+
+                videoSource.Start();
+            }
+            else
+            {
+                MessageBox.Show("No video sources found.");
+            }
+        }
+        private void comboBoxSelectCam_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string selectedItem = comboBoxSelectCam.SelectedItem?.ToString();
+            int selectedIndex = comboBoxSelectCam.SelectedIndex;
+            CloseVideoSource();
+            this.videoSource = new VideoCaptureDevice(videoDevices[comboBoxSelectCam.SelectedIndex].MonikerString);
+            videoSource.NewFrame += new NewFrameEventHandler(VideoSource_NewFrame);
+            videoSource.Start();
+
+        }
+        private void VideoSource_NewFrame(object sender, NewFrameEventArgs eventArgs)
+        {
+            //Bitmap frame = (Bitmap)eventArgs.Frame.Clone();
+            Bitmap frame = new Bitmap(eventArgs.Frame, new Size(640, 480));
+            decode_QRtag(frame);
+            CameraViewPanel.BackColor = Color.Transparent;
+            CameraViewPanel.BackgroundImage = frame;
+            CameraViewPanel.BackgroundImageLayout = ImageLayout.Stretch;
+
+            //decode_QRtag();
+        }
+        private bool exists(int number)
+        {
+            for (int i = 0; i < idArr.Count - 1; i++)
+            {
+                if (idArr[i] == number) return true;
+            }
+            idArr.Add(number);
+            return false;
+        }
+        private string[] CheckIsCorrect_Qr(string qrText)
+        {
+            string[] values = new string[2];
+            int idStartIndex = qrText.IndexOf("[id:") + 4;
+            int idEndIndex = qrText.IndexOf(",hashing:");
+            int hashingStartIndex = qrText.IndexOf("hashing:") + 8;
+            int hashingEndIndex = qrText.IndexOf("]", hashingStartIndex);
+
+            // Extract the id and hashing values using the found positions
+            if (idStartIndex >= 4 && idEndIndex > idStartIndex && hashingStartIndex >= 8 && hashingEndIndex > hashingStartIndex)
+            {
+
+                values[0] = qrText.Substring(idStartIndex, idEndIndex - idStartIndex);
+                if (exists(int.Parse(values[0]))) { return Array.Empty<string>(); }
+                values[1] = qrText.Substring(hashingStartIndex, hashingEndIndex - hashingStartIndex);
+
+            }
+
+            return values;
+        }
+        private void decode_QRtag(Bitmap frame)
+        {
+            try
+            {
+                if (frame == null) return;
+                //Bitmap bitmap = new Bitmap(CameraViewPanel.BackgroundImage);
+                BarcodeReader reader = new BarcodeReader
+                {
+                    AutoRotate = true,
+                    TryInverted = true
+                };
+
+                var result = reader.Decode(frame);
+                if (result != null)
+                {
+                    string decoded = result.Text.Trim();
+                    string[] data = CheckIsCorrect_Qr(decoded);
+                    if (data[1] != "QRH_SQr108")
+                    {
+                        MessageBox.Show($"error in the qr recognition {result} ");
+                        return;
+                    }
+                    //CameraViewPanel.BackgroundImage = (Bitmap)bitmap.Clone();
+                    //var formPopup = new Form();
+                    this.tetxFromQr = decoded;
+                    QrFileTextBox.Invoke((MethodInvoker)delegate
+                    {
+                        QrFileTextBox.AppendText(decoded);
+                        loadingGif.Image = Properties.Resources._checked;
+
+                    });
+
+                }
+            }
+            catch
+            {
+                MessageBox.Show($"error in the qr recognition ");
+            }
+        }
+
+
+        private void CloseVideoSource()
+        {
+            if (!(videoSource == null))
+                if (videoSource.IsRunning)
+                {
+                    videoSource.SignalToStop();
+                    videoSource = null;
+                }
+        }
+
+        // Stop the video source if it's running
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            if (videoSource != null && videoSource.IsRunning)
+            {
+                videoSource.SignalToStop();
+                videoSource.WaitForStop();
+            }
+            base.OnHandleDestroyed(e);
+        }
+        private void ClickAnimation(Control programLayout)
+        {
+            Size originalSize = programLayout.Size;
+            Point originalLocation = programLayout.Location;
+            programLayout.MouseDown += (s, e) =>
+            {
+                programLayout.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
+                programLayout.Location = new Point(originalLocation.X + (originalSize.Width - programLayout.Width) / 2,
+                                                originalLocation.Y + (originalSize.Height - programLayout.Height) / 2);
+            };
+            programLayout.MouseUp += (s, e) =>
+            {
+                programLayout.Size = originalSize;
+                programLayout.Location = originalLocation;
+            };
+        }
+        //public delegate void MyDelegate(Control message,Rectangle rect);
+        private void roundedCorner(Control myControl)
+        {
+            myControl.Paint += (s, e) =>
+            {
+                int radius = 20;
+                GraphicsPath path = new GraphicsPath();
+                path.AddArc(0, 0, radius, radius, 180, 90); // Top-left corner
+                path.AddArc(myControl.Width - radius, 0, radius, radius, 270, 90); // Top-right corner
+                path.AddArc(myControl.Width - radius, myControl.Height - radius, radius, radius, 0, 90); // Bottom-right corner
+                path.AddArc(0, myControl.Height - radius, radius, radius, 90, 90); // Bottom-left corner
+                path.CloseAllFigures();
+                myControl.Region = new Region(path);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; // Smooth the drawing
+            };
+        }
+        private void getCamList()
+        {
+            try
+            {
+                videoDevices = new FilterInfoCollection(FilterCategory.VideoInputDevice);
+                if (comboBoxSelectCam != null)
+                {
+                    comboBoxSelectCam.Items.Clear();
+                }
+                if (videoDevices.Count == 0)
+                    throw new ApplicationException();
+
+                DeviceExist = true;
+                foreach (FilterInfo device in videoDevices)
+                {
+                    comboBoxSelectCam.Items.Add(device.Name);
+                }
+                comboBoxSelectCam.SelectedIndex = 0; //make dafault to first cam
+            }
+            catch (ApplicationException)
+            {
+                DeviceExist = false;
+                comboBoxSelectCam.Items.Add("No capture device on your system");
+            }
+        }
+        private void DrawingPanel_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            Pen pen = new Pen(Color.DarkGray, 5); // Black pen with width of 2 
+            Rectangle rect = new Rectangle(110, 70, 260, 230); // (x, y, width, height)
+            g.DrawRectangle(pen, rect);
+
+            Graphics gd = e.Graphics;
+            Pen dottedPen = new Pen(Color.Gray, 2); // Set pen color and width
+            dottedPen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot; // Set the pen style to dotted
+
+            Rectangle rectd = new Rectangle(120, 80, 240, 210); // Define the rectangle (x, y, width, height)
+            gd.DrawRectangle(dottedPen, rectd);
+        }
+        private void StartCamScanIcon_Click(object sender, EventArgs e)
+        {
+            qrScanWindowPanel.Visible = true;
+            InitializeCamera();
+        }
+        private void closewindowIcon_Click(object sender, EventArgs e)
+        {
+            qrScanWindowPanel.Visible = false;
+            CloseVideoSource();
+        }
+        private void DownalodTextFileIcon_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (QrFileTextBox.Text != "")
+                {
+                    string fileName = "myTextFile.txt";
+                    string downloadsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                    string filePath = Path.Combine(downloadsFolder, fileName);
+                    File.WriteAllText(filePath, QrFileTextBox.Text);
+                    MessageBox.Show($"File saved to: {filePath}");
+                }
+                else
+                {
+                    MessageBox.Show($"Exception: empty string \n No string to show");
+                }
+
+            }
+            catch (Exception er)
+            {
+                MessageBox.Show($"Exception: {er.Message}");
+            }
+        }
+        private void cleanText_empty(object sender, EventArgs e)
+        {
+            QrFileTextBox.ResetText();
+        }
+        private void ChooseDevice_Click(object sender, EventArgs e)
+        {
+            comboBoxSelectCam.Visible = !comboBoxSelectCam.Visible;
+        }
+        private bool CheckCorrectFileName()
+        {
+
+            if (fileNameBox.Text.Length < 5 || fileNameBox.Text == "" || fileNameBox.Text.Length > 10)
+            {
+                return false;
+            }
+            fileNameBox.Text = fileNameBox.Text.Replace(" ", "_");
+            return true;
+        }
+        private void CreateFile_Click(object sender, EventArgs e)
+        {
+
+            if (CheckCorrectFileName())
+            {
+                System.Windows.Forms.Button fileBtn = new System.Windows.Forms.Button
+                {
+                    Text = $"{fileNameBox.Text}",
+                    Size = new System.Drawing.Size(80, 28),
+                    Cursor = Cursors.Hand,
+                    Tag = counter,
+                };
+                fileBtn.Click += (sender, e) => FileBtn_Click(sender, e, (int)fileBtn.Tag);
+                stringList.Add(QrFileTextBox.Text);
+                textFilesShow.Controls.Add(fileBtn);
+                QrFileTextBox.Text = "";
+                fileNameBox.Text = "";
+                counter++;
+            }
+            else
+            {
+                MessageBox.Show("file name Invalid ");
+            }
+
+        }
+
+        private void FileBtn_Click(object? sender, EventArgs e, int counter)
+        {
+            if (counter >= 0 && counter < stringList.Count)
+            {
+
+                QrFileTextBox.Text = stringList[counter];
+            }
+            else
+            {
+                MessageBox.Show("Invalid index.");
+            }
+        }
+
+        private void AddNewTextFile_Click(object sender, EventArgs e)
+        {
+            addFilePanel2.Visible = !addFilePanel2.Visible;
+            fileNameBox.ResetText();
+        }
+
+        private void CloseAddFile_Click(object sender, EventArgs e)
+        {
+            addFilePanel2.Visible = !addFilePanel2.Visible;
+            fileNameBox.ResetText();
+
+        }
+
+
+        private void comboBoxSelectCam_Select(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+        }
+
+        private void pictureBox3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pictureBox6_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void QrRecognitionView_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void qrScanWindowPanel_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void folderizeButton_Click(object sender, EventArgs e)
+        {
+            allcontant_FolderPanel.Visible = !allcontant_FolderPanel.Visible;
+
+        }
+        private void CloseFolderAddIco_Click(object sender, EventArgs e)
+        {
+            allcontant_FolderPanel.Visible = !allcontant_FolderPanel.Visible;
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox4_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void CreatFolderButton_Click(object sender, EventArgs e)
+        {
+            passwordTextBox.Text = "Base_108$";
+            SubmitFolder submitFolder = new SubmitFolder(fNameTextBox.Text, descriptionTextBox.Text,passwordTextBox.Text,soliderIdTextBox.Text);
+            submitFolder.checkPassword();
+
+        }
+    }
+}

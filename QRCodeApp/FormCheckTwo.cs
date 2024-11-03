@@ -24,6 +24,23 @@ namespace MyWinFormsApp
         public FormCheckTwo()
         {
             InitializeComponent();
+            ClickAnimation();
+        }
+        private void ClickAnimation()
+        {
+            Size originalSize = ScanLayOut.Size;
+            Point originalLocation = ScanLayOut.Location;
+            ScanLayOut.MouseDown += (s, e) =>
+            {
+                ScanLayOut.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
+                ScanLayOut.Location = new Point(originalLocation.X + (originalSize.Width - ScanLayOut.Width) / 2,
+                                                originalLocation.Y + (originalSize.Height - ScanLayOut.Height) / 2);
+            };
+            ScanLayOut.MouseUp += (s, e) =>
+            {
+                ScanLayOut.Size = originalSize;
+                ScanLayOut.Location = originalLocation;
+            };
         }
         private string[] FolderFilesList;
         private FlowLayoutPanel mainGridPanel;
@@ -224,16 +241,18 @@ namespace MyWinFormsApp
                 AutoScroll = true,
                 Location = new Point(180, 100),
                 Name = "flowLayoutPanelInner",
-                Size = new Size(1238, 660),
+                Size = new Size(1238, 692),
                 TabIndex = 2,
                 
-                //BackColor = Color.Green,
 
             };
+            
+            //folderizeButton.Click += pictureBox1_Click;
             flowLayoutPanel.Controls.Add(newQrPanel);
             FormMakeImgDisplay formMakeImgDisplay = new FormMakeImgDisplay(newQrPanel, this.contentPanel);
             formMakeImgDisplay.SowFoldersImages();//displays the qr images 
         }
+
         private void QrFromText_Click(object sender, EventArgs e)
         {
             flowLayoutPanel.Controls.Clear();
@@ -336,7 +355,11 @@ namespace MyWinFormsApp
 
         private void ScanLayOut_Click(object sender, EventArgs e)
         {
-
+            // makes the click animation
+           
+            flowLayoutPanel.Controls.Clear();
+            QrRecognitionView qrRecognitionView = new QrRecognitionView(flowLayoutPanel);
+            flowLayoutPanel.Controls.Add(qrRecognitionView);
         }
     }
 }

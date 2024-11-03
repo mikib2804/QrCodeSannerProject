@@ -75,6 +75,7 @@ namespace QRCodeApp
         }
         private void PopulateCheckedListBox()
         {
+
             if (qrList.Length==1) {
                 totalQr_checked.Text = $"{1}/{qrList.Length}";
                 scanedQrCheck.Items.Add(Path.GetFileName(qrList[0]));
@@ -168,6 +169,7 @@ namespace QRCodeApp
         { 
             clickAnimation(returnToFilesPBox, originalSize_returnToFilesPBox, originalLocation_returnToFilesPBox);
             FormMakeImgDisplay formMakeImgDisplay=new FormMakeImgDisplay(flowLayoutPanel, contentPanel,this.folderSelectedName);
+
             formMakeImgDisplay.SowFileImages(sender, e, this.folderSelectedName);
         }
         

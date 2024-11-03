@@ -3,6 +3,9 @@
 using QRCodeApp;
 using QRCodeApp.Properties;
 using System.Drawing.Drawing2D;
+using System.Drawing.Printing;
+using System.IO;
+using System.Reflection.Metadata.Ecma335;
 using System.Windows.Forms;
 
 namespace MyWinFormsApp
@@ -13,28 +16,31 @@ namespace MyWinFormsApp
         public System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormCheckTwo));
         private FlowLayoutPanel flowLayoutPanel;
         private Panel contentPanel;
+        private Panel localPanel;
         private string folderSelectedName;
         private string baseFolderName;
+        private FlowLayoutPanel navPanel;
+        private ComboBox customComboBox;
         public FormMakeImgDisplay(FlowLayoutPanel flowLayoutPanel, Panel contentPanel,string folderSelectedName="empty")
         {
             this.folderSelectedName = folderSelectedName;
-            this.flowLayoutPanel = flowLayoutPanel;//this
+            this.flowLayoutPanel = flowLayoutPanel;
             this.contentPanel = contentPanel;
         }
 
         public delegate void ImageDisplayDelegate(object sender, EventArgs e, string folderSelectedName);
         private void DisplayImages(string[] QRedFolders,Image useImage, ImageDisplayDelegate displayFunc)
         {
-
+            
             foreach (var folderEdited in QRedFolders)
             {
-                Panel localPanel = new Panel
+               localPanel = new Panel
                 {
                     Width = 200,   
                     Height = 240, 
                     Margin = new Padding(15) 
                 };
-
+                localPanel.SendToBack();
                 PictureBox pictureBox = new PictureBox
                 {
                     Image = useImage,
@@ -70,11 +76,65 @@ namespace MyWinFormsApp
                 flowLayoutPanel.Controls.Add(localPanel);
             }
         }
+
         // function to show the Folders icons
         public void SowFoldersImages()
         {
+
+             navPanel = new FlowLayoutPanel
+            {
+                AutoScroll = true,
+                Location = new Point(180, 100),
+                Name = "flowLayoutPanelInner",
+                Size = new Size(1200, 49),
+                //TabIndex = 2,
+                BackColor = Color.Transparent,
+                 FlowDirection = FlowDirection.RightToLeft,
+
+             };
+            flowLayoutPanel.Controls.Add(navPanel);
+
+            PictureBox textFilesFolders = new PictureBox
+            {
+                Cursor = Cursors.Hand,
+                Image = QRCodeApp.Properties.Resources.folderEditToSelect,
+                //Location = new Point(190, 17),
+                Size = new Size(40, 40),
+                Name = "folderizeButton",
+                SizeMode = PictureBoxSizeMode.StretchImage,
+             
+                //Margin = new Padding(1140, 0, 0, 0),
+
+            };
+            FlowLayoutPanel comboPanel = new FlowLayoutPanel()
+            {
+                BackColor = Color.Transparent,
+                Size = new Size(260, 43), 
+                FlowDirection = FlowDirection.RightToLeft,
+
+            };
+            
+            customComboBox = new ComboBox()
+            {
+                ForeColor = Color.Black,
+               Visible= false,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+            };
+
+            customComboBox.Items.Add("Qr Folders");
+            customComboBox.Items.Add("Text Folders");
+            customComboBox.SelectedItem = "Qr Folders"; // Set by item value
+
+            comboPanel.Controls.Add(textFilesFolders);
+            comboPanel.Controls.Add(customComboBox);
             
 
+            navPanel.Controls.Add(comboPanel);
+
+
+            textFilesFolders.Click += TextFilesFolders_Click; ;
+            ClickAnimation(textFilesFolders);
+            //navPanel.Controls.Add(textFilesFolders);
             contentPanel.Controls.Clear();
             string baseUrlConcat = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", ".."));
             string relativeDirectory = Path.Combine(baseUrlConcat, "testQr");
@@ -94,6 +154,29 @@ namespace MyWinFormsApp
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        private void TextFilesFolders_Click(object? sender, EventArgs e)
+        {
+
+
+            customComboBox.Visible=!customComboBox.Visible;
+
+        }
+        private void roundedCorner(Control myControl)
+        {
+            myControl.Paint += (s, e) =>
+            {
+                int radius = 20;
+                GraphicsPath path = new GraphicsPath();
+                path.AddArc(0, 0, radius, radius, 180, 90); // Top-left corner
+                path.AddArc(myControl.Width - radius, 0, radius, radius, 270, 90); // Top-right corner
+                path.AddArc(myControl.Width - radius, myControl.Height - radius, radius, radius, 0, 90); // Bottom-right corner
+                path.AddArc(0, myControl.Height - radius, radius, radius, 90, 90); // Bottom-left corner
+                path.CloseAllFigures();
+                myControl.Region = new Region(path);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; // Smooth the drawing
+            };
+        }
+
         // function to show the File icons
         public void SowFileImages(object sender, EventArgs e,string folderSelectedName)
         {
@@ -115,24 +198,23 @@ namespace MyWinFormsApp
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        public void ClickAnimation<T>(T ScanLayOut) where T : Control
+        private void ClickAnimation(Control programLayout)
         {
-            // makes the click animation
-            Size originalSize = ScanLayOut.Size;
-            Point originalLocation = ScanLayOut.Location;
-            ScanLayOut.MouseDown += (s, e) =>
+            Size originalSize = programLayout.Size;
+            Point originalLocation = programLayout.Location;
+            programLayout.MouseDown += (s, e) =>
             {
-                ScanLayOut.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
-                ScanLayOut.Location = new Point(originalLocation.X + (originalSize.Width - ScanLayOut.Width) / 2,
-                                                originalLocation.Y + (originalSize.Height - ScanLayOut.Height) / 2);
+                programLayout.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
+                programLayout.Location = new Point(originalLocation.X + (originalSize.Width - programLayout.Width) / 2,
+                                                originalLocation.Y + (originalSize.Height - programLayout.Height) / 2);
             };
-            ScanLayOut.MouseUp += (s, e) =>
+            programLayout.MouseUp += (s, e) =>
             {
-                ScanLayOut.Size = originalSize;
-                ScanLayOut.Location = originalLocation;
+                programLayout.Size = originalSize;
+                programLayout.Location = originalLocation;
             };
         }
+       
         public void ShowAsSlideShow(Control panelObj, string folderPath)
         {
             //contentPanel.Controls.Clear();
@@ -213,10 +295,9 @@ namespace MyWinFormsApp
                 Name = "flowLayoutPanelInner",
                 Size = new Size(flowLayoutPanel.Width - 7, flowLayoutPanel.Height - 60),
                 TabIndex = 2,
-                //VerticalScroll = false,
-                //BackColor = Color.Green,
+
                 BackColor = Color.Transparent,
-                //new Padding(left, top, right, bottom)
+
             };
 
             slideshowbtn.Click += (s, e) => ShowAsSlideShow(DisplayAllQrPanel, folderPath);
