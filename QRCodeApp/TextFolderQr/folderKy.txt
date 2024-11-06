@@ -1,0 +1,2 @@
+kyky            relativeDirectory = Path.Combine(relativeDirectory, this.FolderName);
+

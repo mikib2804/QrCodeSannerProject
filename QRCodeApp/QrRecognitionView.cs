@@ -1,24 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
+﻿
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using ZXing.QrCode.Internal;
-using System.Runtime.InteropServices;
 using AForge.Video;
 using AForge.Video.DirectShow;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using ZXing;
-using Aspose.BarCode.BarCodeRecognition;
 using ZXing.Windows.Compatibility;
-using System.IO;
-using System.Text.RegularExpressions;
-
 namespace QRCodeApp
 {
     public partial class QrRecognitionView : UserControl
@@ -26,10 +10,11 @@ namespace QRCodeApp
         private FilterInfoCollection videoDevices;
         private VideoCaptureDevice videoSource = null;
         List<int> idArr = new List<int>();
+        List<string> fileNamesArr = new List<string>();
         private bool DeviceExist = false;
         private string tetxFromQr = "";
         Control flowLayoutPanel;
-        List<string> stringList = new List<string>();
+        List<string> TextList = new List<string>();
         private System.Windows.Forms.Timer timer;
         private int counter = 0;
         public QrRecognitionView(Control flowLayoutPanel)
@@ -148,8 +133,6 @@ namespace QRCodeApp
             int idEndIndex = qrText.IndexOf(",hashing:");
             int hashingStartIndex = qrText.IndexOf("hashing:") + 8;
             int hashingEndIndex = qrText.IndexOf("]", hashingStartIndex);
-
-            // Extract the id and hashing values using the found positions
             if (idStartIndex >= 4 && idEndIndex > idStartIndex && hashingStartIndex >= 8 && hashingEndIndex > hashingStartIndex)
             {
 
@@ -328,6 +311,7 @@ namespace QRCodeApp
         }
         private void cleanText_empty(object sender, EventArgs e)
         {
+
             QrFileTextBox.ResetText();
         }
         private void ChooseDevice_Click(object sender, EventArgs e)
@@ -349,19 +333,59 @@ namespace QRCodeApp
 
             if (CheckCorrectFileName())
             {
-                System.Windows.Forms.Button fileBtn = new System.Windows.Forms.Button
+                
+
+                FlowLayoutPanel fileDisplayPanel = new System.Windows.Forms.FlowLayoutPanel
+                {
+                    Size = new System.Drawing.Size(80, 28),
+                    BackColor = System.Drawing.Color.LightGray,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Tag = counter,
+                    Cursor = Cursors.Hand,
+
+                };
+                roundedCorner(fileDisplayPanel);
+                PictureBox removeFile = new PictureBox()
+                {
+                    Size = new System.Drawing.Size(10, 10),
+                    Image = Properties.Resources.close1,
+                    SizeMode = PictureBoxSizeMode.StretchImage,
+                    Cursor = Cursors.Hand,
+
+                };
+                Panel fileBtn = new Panel
                 {
                     Text = $"{fileNameBox.Text}",
-                    Size = new System.Drawing.Size(80, 28),
+                    Size = new System.Drawing.Size(55, 27),
+                    ForeColor = System.Drawing.Color.Black,
                     Cursor = Cursors.Hand,
-                    Tag = counter,
+                    
                 };
-                fileBtn.Click += (sender, e) => FileBtn_Click(sender, e, (int)fileBtn.Tag);
-                stringList.Add(QrFileTextBox.Text);
-                textFilesShow.Controls.Add(fileBtn);
+                Label label1 = new Label
+                {
+                    Text = $"{fileNameBox.Text}",
+                    AutoSize = true ,
+                    
+                    
+                };
+
+                fileBtn.Controls.Add(label1);
+                fileDisplayPanel.Controls.Add(fileBtn);
+
+                fileDisplayPanel.Controls.Add(removeFile);
+
+                counter++;
+                fileDisplayPanel.Click += (sender, e) => FileBtn_Click(sender, e, (int)fileDisplayPanel.Tag);
+                fileBtn.Click += (sender, e) => FileBtn_Click(sender, e, (int)fileDisplayPanel.Tag);
+                label1.Click += (sender, e) => FileBtn_Click(sender, e, (int)fileDisplayPanel.Tag);
+
+                TextList.Add(QrFileTextBox.Text);
+                fileNamesArr.Add(label1.Text);
+                textFilesShow.Controls.Add(fileDisplayPanel);
                 QrFileTextBox.Text = "";
                 fileNameBox.Text = "";
-                counter++;
+                removeFile.Click += (sender, e) => RemoveFile_Click(sender, e, (int)fileDisplayPanel.Tag, textFilesShow, fileDisplayPanel, textFilesShow.Controls);
+
             }
             else
             {
@@ -369,13 +393,39 @@ namespace QRCodeApp
             }
 
         }
-
-        private void FileBtn_Click(object? sender, EventArgs e, int counter)
+        private void FixTagNumberArray(Control.ControlCollection controls,Control control)
         {
-            if (counter >= 0 && counter < stringList.Count)
+            int index=controls.IndexOf(control);
+            int count = 0;
+            foreach (Control ctrl in controls)
             {
+                if (count > index)
+                {
+                    ctrl.Tag = (int)ctrl.Tag - 1;
+                }
+                count++;
+            }
 
-                QrFileTextBox.Text = stringList[counter];
+        }
+        private void RemoveFile_Click(object? sender, EventArgs e, int index,FlowLayoutPanel textFilesShow, FlowLayoutPanel fileDisplayPanel, Control.ControlCollection controls)
+        {
+            FixTagNumberArray(controls, fileDisplayPanel);
+            textFilesShow.Controls.Remove(fileDisplayPanel);
+            this.TextList.Remove(this.TextList[index]);
+            this.fileNamesArr.Remove(this.fileNamesArr[index]);
+            counter--;
+            //this.idArr.Remove(this.idArr[index-1]);
+        }
+
+        private void FileBtn_Click(object? sender, EventArgs e, int indexp)
+        {
+            if (indexp >= 0 && indexp <= TextList.Count)
+            {
+                if (indexp - 1 < 0) { QrFileTextBox.Text = TextList[indexp]; }
+                else
+                {
+                    QrFileTextBox.Text = TextList[indexp];
+                }
             }
             else
             {
@@ -453,8 +503,15 @@ namespace QRCodeApp
         private void CreatFolderButton_Click(object sender, EventArgs e)
         {
             passwordTextBox.Text = "Base_108$";
-            SubmitFolder submitFolder = new SubmitFolder(fNameTextBox.Text, descriptionTextBox.Text,passwordTextBox.Text,soliderIdTextBox.Text);
-            submitFolder.checkPassword();
+            SubmitFolder submitFolder = new SubmitFolder(fNameTextBox.Text, descriptionTextBox.Text,passwordTextBox.Text, TextList, fileNamesArr);
+            if (submitFolder.CheckAndSaveNewFolder())
+            {
+                MessageBox.Show("Saved successfully");
+                return;
+            }
+            MessageBox.Show("the content is not correct");
+
+
 
         }
     }

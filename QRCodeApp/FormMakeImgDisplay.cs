@@ -7,6 +7,7 @@ using System.Drawing.Printing;
 using System.IO;
 using System.Reflection.Metadata.Ecma335;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace MyWinFormsApp
 {
@@ -20,7 +21,7 @@ namespace MyWinFormsApp
         private string folderSelectedName;
         private string baseFolderName;
         private FlowLayoutPanel navPanel;
-        private ComboBox customComboBox;
+        private System.Windows.Forms.ComboBox customComboBox;
         public FormMakeImgDisplay(FlowLayoutPanel flowLayoutPanel, Panel contentPanel,string folderSelectedName="empty")
         {
             this.folderSelectedName = folderSelectedName;
@@ -114,17 +115,18 @@ namespace MyWinFormsApp
 
             };
             
-            customComboBox = new ComboBox()
+            customComboBox = new System.Windows.Forms.ComboBox()
             {
                 ForeColor = Color.Black,
                Visible= false,
                 DropDownStyle = ComboBoxStyle.DropDownList,
+                Cursor = Cursors.Hand,
             };
-
+            customComboBox.Cursor = Cursors.Hand;
             customComboBox.Items.Add("Qr Folders");
             customComboBox.Items.Add("Text Folders");
             customComboBox.SelectedItem = "Qr Folders"; // Set by item value
-
+            customComboBox.SelectedIndexChanged += CustomComboBox_SelectedIndexChanged;
             comboPanel.Controls.Add(textFilesFolders);
             comboPanel.Controls.Add(customComboBox);
             
@@ -147,13 +149,31 @@ namespace MyWinFormsApp
             if (Directory.Exists(relativeDirectory))
             {
                 string[] QRedFolders = Directory.GetDirectories(relativeDirectory);
-                DisplayImages(QRedFolders, (Image)Resources.ImageFolderBlueQr, SowFileImages);
+                DisplayImages(QRedFolders, (Image)Resources.blueFolderWithQRICon, SowFileImages);
             }
             else
             {
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private void CustomComboBox_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (customComboBox.SelectedItem== "Text Folders")
+            {
+                flowLayoutPanel.Controls.Clear();
+              
+                ShowTextFolder formMakeImgDisplay = new ShowTextFolder(flowLayoutPanel, contentPanel);
+                formMakeImgDisplay.SowFoldersImages();
+
+            }
+            else if (customComboBox.SelectedItem== "Qr Folders")
+            {
+                flowLayoutPanel.Controls.Clear();
+                SowFoldersImages();
+            }
+        }
+
         private void TextFilesFolders_Click(object? sender, EventArgs e)
         {
 

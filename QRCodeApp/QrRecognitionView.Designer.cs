@@ -47,11 +47,9 @@ namespace QRCodeApp
             allcontant_FolderPanel = new Panel();
             CreatFolderButton = new PictureBox();
             contant_MakeFolderPanel = new Panel();
-            Solider_Id = new Label();
             Password = new Label();
             FolderDescription = new Label();
             folderName = new Label();
-            soliderIdTextBox = new TextBox();
             passwordTextBox = new TextBox();
             descriptionTextBox = new TextBox();
             fNameTextBox = new TextBox();
@@ -157,6 +155,7 @@ namespace QRCodeApp
             comboBoxSelectCam.TabIndex = 4;
             comboBoxSelectCam.Visible = false;
             comboBoxSelectCam.SelectedIndexChanged += comboBoxSelectCam_SelectedIndexChanged;
+            comboBoxSelectCam.Cursor = Cursors.Hand;
             // 
             // chooseDevice
             // 
@@ -267,11 +266,9 @@ namespace QRCodeApp
             // contant_MakeFolderPanel
             // 
             contant_MakeFolderPanel.BackColor = Color.Silver;
-            contant_MakeFolderPanel.Controls.Add(Solider_Id);
             contant_MakeFolderPanel.Controls.Add(Password);
             contant_MakeFolderPanel.Controls.Add(FolderDescription);
             contant_MakeFolderPanel.Controls.Add(folderName);
-            contant_MakeFolderPanel.Controls.Add(soliderIdTextBox);
             contant_MakeFolderPanel.Controls.Add(passwordTextBox);
             contant_MakeFolderPanel.Controls.Add(descriptionTextBox);
             contant_MakeFolderPanel.Controls.Add(fNameTextBox);
@@ -279,15 +276,6 @@ namespace QRCodeApp
             contant_MakeFolderPanel.Name = "contant_MakeFolderPanel";
             contant_MakeFolderPanel.Size = new Size(317, 336);
             contant_MakeFolderPanel.TabIndex = 3;
-            // 
-            // Solider_Id
-            // 
-            Solider_Id.AutoSize = true;
-            Solider_Id.Location = new Point(12, 262);
-            Solider_Id.Name = "Solider_Id";
-            Solider_Id.Size = new Size(73, 20);
-            Solider_Id.TabIndex = 18;
-            Solider_Id.Text = "Solider Id";
             // 
             // Password
             // 
@@ -315,13 +303,6 @@ namespace QRCodeApp
             folderName.Size = new Size(98, 20);
             folderName.TabIndex = 15;
             folderName.Text = "Folder Name:";
-            // 
-            // soliderIdTextBox
-            // 
-            soliderIdTextBox.Location = new Point(12, 298);
-            soliderIdTextBox.Name = "soliderIdTextBox";
-            soliderIdTextBox.Size = new Size(292, 27);
-            soliderIdTextBox.TabIndex = 14;
             // 
             // passwordTextBox
             // 
@@ -528,11 +509,9 @@ namespace QRCodeApp
         private PictureBox CloseFolderAddIco;
         private PictureBox CreatFolderButton;
         private Panel contant_MakeFolderPanel;
-        private Label Solider_Id;
         private Label Password;
         private Label FolderDescription;
         private Label folderName;
-        private TextBox soliderIdTextBox;
         private TextBox passwordTextBox;
         private TextBox descriptionTextBox;
         private TextBox fNameTextBox;

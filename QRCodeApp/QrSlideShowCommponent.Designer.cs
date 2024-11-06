@@ -57,7 +57,6 @@
             // qrPanelBox
             // 
             qrPanelBox.BackgroundImageLayout = ImageLayout.Stretch;
-           
             qrPanelBox.BorderStyle = BorderStyle.FixedSingle;
             qrPanelBox.Location = new Point(141, 12);
             qrPanelBox.Name = "qrPanelBox";
