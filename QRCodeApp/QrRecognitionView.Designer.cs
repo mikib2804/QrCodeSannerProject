@@ -36,6 +36,7 @@ namespace QRCodeApp
             startCamScanIcon = new PictureBox();
             downalodTextFileIcon = new PictureBox();
             qrScanWindowPanel = new Panel();
+            fpsLabel = new Label();
             comboBoxSelectCam = new ComboBox();
             chooseDevice = new PictureBox();
             loadingGif = new PictureBox();
@@ -133,6 +134,7 @@ namespace QRCodeApp
             // qrScanWindowPanel
             // 
             qrScanWindowPanel.BackColor = SystemColors.ButtonShadow;
+            qrScanWindowPanel.Controls.Add(fpsLabel);
             qrScanWindowPanel.Controls.Add(comboBoxSelectCam);
             qrScanWindowPanel.Controls.Add(chooseDevice);
             qrScanWindowPanel.Controls.Add(loadingGif);
@@ -146,8 +148,19 @@ namespace QRCodeApp
             qrScanWindowPanel.Visible = false;
             qrScanWindowPanel.Paint += qrScanWindowPanel_Paint;
             // 
+            // fpsLabel
+            // 
+            fpsLabel.AutoSize = true;
+            fpsLabel.Location = new Point(0, 470);
+            fpsLabel.ForeColor = Color.Black;
+            fpsLabel.Name = "fpsLabel";
+            fpsLabel.Size = new Size(29, 20);
+            fpsLabel.TabIndex = 6;
+            fpsLabel.Text = "fps";
+            // 
             // comboBoxSelectCam
             // 
+            comboBoxSelectCam.Cursor = Cursors.Hand;
             comboBoxSelectCam.FormattingEnabled = true;
             comboBoxSelectCam.Location = new Point(200, 3);
             comboBoxSelectCam.Name = "comboBoxSelectCam";
@@ -155,7 +168,6 @@ namespace QRCodeApp
             comboBoxSelectCam.TabIndex = 4;
             comboBoxSelectCam.Visible = false;
             comboBoxSelectCam.SelectedIndexChanged += comboBoxSelectCam_SelectedIndexChanged;
-            comboBoxSelectCam.Cursor = Cursors.Hand;
             // 
             // chooseDevice
             // 
@@ -458,6 +470,7 @@ namespace QRCodeApp
             ((System.ComponentModel.ISupportInitialize)startCamScanIcon).EndInit();
             ((System.ComponentModel.ISupportInitialize)downalodTextFileIcon).EndInit();
             qrScanWindowPanel.ResumeLayout(false);
+            qrScanWindowPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)chooseDevice).EndInit();
             ((System.ComponentModel.ISupportInitialize)loadingGif).EndInit();
             ((System.ComponentModel.ISupportInitialize)closewindowIcon).EndInit();
@@ -515,5 +528,6 @@ namespace QRCodeApp
         private TextBox passwordTextBox;
         private TextBox descriptionTextBox;
         private TextBox fNameTextBox;
+        private Label fpsLabel;
     }
 }

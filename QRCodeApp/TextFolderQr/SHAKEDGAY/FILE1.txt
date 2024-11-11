@@ -1,0 +1,32 @@
+[id:1,hashing:QRH_SQr108]
+#include <stdio.h>
+#include <stdlib.h>
+#include <C:\misha\C_Miclala\trees\trees.h>
+#include <math.h>
+
+struct byneryTree* createNode(int data) {
+    //the function creats a node
+    struct byneryTree* newNode = (struct byneryTree*) malloc(sizeof(struct byneryTree));
+    newNode->data = data;
+    newNode->left = NULL;
+    newNode->right = NULL;
+    return newNode;
+}
+byneryTree* insert(byneryTree* root, int data) {
+    //the function inserts the value into a tree
+    if (root == NULL) {
+        return createNode(data);
+    } else {
+        if (data < root->data) {
+            root->left = insert(root->left, data);
+        } 
+        else if (data >root->data) {
+            root->right = insert(root->right, data);
+        }
+        else{
+            return root;
+        }
+    }
+}
+
+void print( by

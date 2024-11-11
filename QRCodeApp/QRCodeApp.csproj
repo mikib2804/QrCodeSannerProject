@@ -6,7 +6,9 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-	<ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject></StartupObject>
+    <ApplicationIcon>Resources\IMG_0797_1_.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
 
   </PropertyGroup>
   <ItemGroup>
@@ -15,6 +17,10 @@
 
   <ItemGroup>
     <Compile Include="tempshit.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\IMG_0797_1_.ico" />
   </ItemGroup>
 
   <ItemGroup>

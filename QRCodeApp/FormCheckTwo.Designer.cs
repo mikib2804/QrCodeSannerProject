@@ -14,7 +14,6 @@ namespace MyWinFormsApp
         private Label labLineStyle;
         private Button btnShowF_Files;
         private Panel leftNavBar;
-        private Button btnCloseBar;
         private Button btnShowQr;
 
         private Label displayProgramImg;
@@ -41,7 +40,6 @@ namespace MyWinFormsApp
             btnShowQr = new Button();
             btnQrToText = new Button();
             loadImagesButton = new Button();
-            btnCloseBar = new Button();
             lab_label1 = new Label();
             lab_ProjectTl = new Label();
             labLineStyle = new Label();
@@ -52,6 +50,7 @@ namespace MyWinFormsApp
             ScanLayOut = new Button();
             created_By = new Label();
             flowLayoutPanel = new FlowLayoutPanel();
+            Version = new Label();
             leftNavBar.SuspendLayout();
             SuspendLayout();
             // 
@@ -97,25 +96,6 @@ namespace MyWinFormsApp
             loadImagesButton.TabIndex = 5;
             loadImagesButton.Text = "Load Images Button ";
             loadImagesButton.Click += ShowTheQrList;
-            // 
-            // btnCloseBar
-            // 
-            btnCloseBar.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnCloseBar.BackColor = Color.Transparent;
-            btnCloseBar.Cursor = Cursors.Hand;
-            btnCloseBar.FlatAppearance.BorderSize = 0;
-            btnCloseBar.FlatAppearance.MouseDownBackColor = Color.Transparent;
-            btnCloseBar.FlatAppearance.MouseOverBackColor = Color.Transparent;
-            btnCloseBar.FlatStyle = FlatStyle.Flat;
-            btnCloseBar.Font = new Font("Microsoft Sans Serif", 15F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnCloseBar.ForeColor = SystemColors.ControlLightLight;
-            btnCloseBar.Location = new Point(132, 645);
-            btnCloseBar.Margin = new Padding(0);
-            btnCloseBar.Name = "btnCloseBar";
-            btnCloseBar.Size = new Size(43, 35);
-            btnCloseBar.TabIndex = 7;
-            btnCloseBar.Text = "◀";
-            btnCloseBar.UseVisualStyleBackColor = false;
             // 
             // lab_label1
             // 
@@ -186,11 +166,11 @@ namespace MyWinFormsApp
             // leftNavBar
             // 
             leftNavBar.BackColor = Color.FromArgb(56, 123, 199);
+            leftNavBar.Controls.Add(Version);
             leftNavBar.Controls.Add(ScanLayOut);
             leftNavBar.Controls.Add(created_By);
             leftNavBar.Controls.Add(labLineStyle2);
             leftNavBar.Controls.Add(displayProgramImg);
-            leftNavBar.Controls.Add(btnCloseBar);
             leftNavBar.Controls.Add(btnQrToText);
             leftNavBar.Controls.Add(labLineStyle);
             leftNavBar.Controls.Add(lab_ProjectTl);
@@ -218,7 +198,6 @@ namespace MyWinFormsApp
             ScanLayOut.Size = new Size(119, 89);
             ScanLayOut.TabIndex = 10;
             ScanLayOut.UseVisualStyleBackColor = false;
-            
             ScanLayOut.Click += ScanLayOut_Click;
             // 
             // created_By
@@ -245,6 +224,16 @@ namespace MyWinFormsApp
             flowLayoutPanel.TabIndex = 2;
             flowLayoutPanel.Paint += flowLayoutPanel_Paint_1;
             // 
+            // Version
+            // 
+            Version.AutoSize = true;
+            Version.ForeColor = Color.White;
+            Version.Location = new Point(45, 671);
+            Version.Name = "Version";
+            Version.Size = new Size(89, 20);
+            Version.TabIndex = 11;
+            Version.Text = "Vesion: 0.1.0";
+            // 
             // FormCheckTwo
             // 
             BackColor = Color.FromArgb(208, 215, 222);
@@ -266,5 +255,6 @@ namespace MyWinFormsApp
         }
 
         private Button ScanLayOut;
+        private Label Version;
     }
 }

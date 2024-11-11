@@ -10,6 +10,8 @@ using Aspose.BarCode.Generation;
 using QRCoder;
 using System.Collections.Generic;
 using System.Text;
+using System.Diagnostics.Metrics;
+using System.Reflection;
 
 namespace MyWinFormsApp
 {
@@ -53,7 +55,10 @@ namespace MyWinFormsApp
             }
             else
             {
-                MakeQr(textData);
+                string hashing = "QRH_SQr108";
+                string NumberedtextFile = $"[id:{1},hashing:{hashing}]\n{textData}";
+
+                MakeQr(NumberedtextFile);
             }
             // QRCodeData qrCodeData = qrGenerator.CreateQrCode(textData, QRCodeGenerator.ECCLevel.Q);
             // AsciiQRCode qrCode = new AsciiQRCode(qrCodeData);
@@ -109,12 +114,12 @@ namespace MyWinFormsApp
         {
             PictureBox qrCodePictureBox = new PictureBox
             {
-                Width = 400,
-                Height = 340,
+                Width = 600,
+                Height = 600,
                 SizeMode = PictureBoxSizeMode.StretchImage,
-                Dock = DockStyle.Top
+                Dock = DockStyle.Top,
+                Margin = new System.Windows.Forms.Padding(120, 0, 0, 0),
             };
-
             Font font = new Font("Courier New", 12, FontStyle.Regular, GraphicsUnit.Pixel);
             SizeF textSize;
             using (Bitmap tempBitmap = new Bitmap(1, 1))

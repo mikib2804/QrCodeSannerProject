@@ -1,7 +1,10 @@
 ﻿
+using System;
+using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using AForge.Video;
 using AForge.Video.DirectShow;
+using ZXing.Aztec.Internal;
 using ZXing.Windows.Compatibility;
 namespace QRCodeApp
 {
@@ -17,6 +20,14 @@ namespace QRCodeApp
         List<string> TextList = new List<string>();
         private System.Windows.Forms.Timer timer;
         private int counter = 0;
+        bool CancellationRequested=false;
+        private SemaphoreSlim _semaphore;
+        private int _maxConcurrency = 4;
+        List<int> pastedIdQrArr = new List<int>();
+        private Stopwatch stopwatch = new Stopwatch();
+        private int frameCount = 0;
+        private double fps = 0;
+
         public QrRecognitionView(Control flowLayoutPanel)
         {
             this.flowLayoutPanel = flowLayoutPanel;
@@ -40,17 +51,19 @@ namespace QRCodeApp
             roundedCorner(contant_MakeFolderPanel);
             roundedCorner(allcontant_FolderPanel);
             roundedCorner(QrFileTextBox);
+            stopwatch.Start();
             getCamList();
+            //var timer = new System.Windows.Forms.Timer()
+            //{
+            //    Interval = 5000 //ms
+            //};
 
+            //timer.Tick += Timer_Tick;
+            
+            _semaphore = new SemaphoreSlim(_maxConcurrency);
             //timer = new System.Windows.Forms.Timer();
             //timer.Interval = 2; 
-            var timer = new System.Windows.Forms.Timer()
-            {
-                Interval = 5000 //ms
-            };
-
-            timer.Tick += Timer_Tick;
-            timer.Start();
+            
 
 
         }
@@ -106,24 +119,48 @@ namespace QRCodeApp
             videoSource.Start();
 
         }
+
         private void VideoSource_NewFrame(object sender, NewFrameEventArgs eventArgs)
         {
             //Bitmap frame = (Bitmap)eventArgs.Frame.Clone();
             Bitmap frame = new Bitmap(eventArgs.Frame, new Size(640, 480));
-            decode_QRtag(frame);
+            //Task.Run(() => decode_QRtag(frame));
+            frameCount++;
+
+            // Calculate FPS every second
+            if (stopwatch.ElapsedMilliseconds >= 1000)
+            {
+                fps = frameCount / (stopwatch.ElapsedMilliseconds / 1000.0);
+                frameCount = 0;
+                stopwatch.Restart();
+
+                // Display the FPS
+                fpsLabel.Invoke((MethodInvoker)delegate
+                {
+                    fpsLabel.Text = $"FPS: {fps:F1}";
+
+
+                });
+            }
             CameraViewPanel.BackColor = Color.Transparent;
-            CameraViewPanel.BackgroundImage = frame;
+            CameraViewPanel.BackgroundImage = frame.Clone(new Rectangle(0, 0, frame.Width, frame.Height), frame.PixelFormat);
             CameraViewPanel.BackgroundImageLayout = ImageLayout.Stretch;
+            //if (frame.RawFormat == null)
+            //{
+            //    ProcessFrame(frame);
+
+            //}
+
+            //Bitmap currentFrame = frame.Clone(new Rectangle(0, 0, frame.Width, frame.Height), frame.PixelFormat);
+            //ProcessFrame(currentFrame);
+            ProcessFrame(frame);
 
             //decode_QRtag();
         }
-        private bool exists(int number)
+        private bool exists(int number, List<int> listDataid)
         {
-            for (int i = 0; i < idArr.Count - 1; i++)
-            {
-                if (idArr[i] == number) return true;
-            }
-            idArr.Add(number);
+            if (listDataid.IndexOf(number) != -1) { return true; }
+            listDataid.Add(number);
             return false;
         }
         private string[] CheckIsCorrect_Qr(string qrText)
@@ -137,19 +174,30 @@ namespace QRCodeApp
             {
 
                 values[0] = qrText.Substring(idStartIndex, idEndIndex - idStartIndex);
-                if (exists(int.Parse(values[0]))) { return Array.Empty<string>(); }
+                //if (exists(int.Parse(values[0]), idArr)) { return Array.Empty<string>(); }
                 values[1] = qrText.Substring(hashingStartIndex, hashingEndIndex - hashingStartIndex);
 
             }
-
+            
             return values;
         }
-        private void decode_QRtag(Bitmap frame)
+        private string removeData(string qrText)
+        {
+            int idStartIndex = qrText.IndexOf("[id:") + 4;
+            int idEndIndex = qrText.IndexOf(",hashing:");
+            int hashingStartIndex = qrText.IndexOf("hashing:") + 8;
+            int hashingEndIndex = qrText.IndexOf("]", hashingStartIndex) + 1; // Include the closing bracket
+
+            // Remove the extracted parts, starting from the end
+            qrText = qrText.Remove(hashingStartIndex - 8, hashingEndIndex - (hashingStartIndex - 8)); // Remove "hashing:<value>]"
+            qrText = qrText.Remove(idStartIndex - 4, idEndIndex - (idStartIndex - 4) + 1); // Rem
+            return qrText;
+        }
+        private async void decode_QRtag(Bitmap frame)
         {
             try
             {
                 if (frame == null) return;
-                //Bitmap bitmap = new Bitmap(CameraViewPanel.BackgroundImage);
                 BarcodeReader reader = new BarcodeReader
                 {
                     AutoRotate = true,
@@ -157,32 +205,78 @@ namespace QRCodeApp
                 };
 
                 var result = reader.Decode(frame);
+
                 if (result != null)
                 {
                     string decoded = result.Text.Trim();
                     string[] data = CheckIsCorrect_Qr(decoded);
-                    if (data[1] != "QRH_SQr108")
+
+                    if (data.Length < 1|| string.IsNullOrEmpty(data[0]))
                     {
-                        MessageBox.Show($"error in the qr recognition {result} ");
+                        return;
+                        
+                    }
+                    bool existId = exists(Int32.Parse(data[0]), pastedIdQrArr);
+                    decoded= removeData(decoded);
+                    if (data[1] != "QRH_SQr108" || existId == true)
+                    {
+                        //MessageBox.Show($"error in the qr recognition {result} ");
                         return;
                     }
-                    //CameraViewPanel.BackgroundImage = (Bitmap)bitmap.Clone();
-                    //var formPopup = new Form();
+
                     this.tetxFromQr = decoded;
                     QrFileTextBox.Invoke((MethodInvoker)delegate
                     {
                         QrFileTextBox.AppendText(decoded);
                         loadingGif.Image = Properties.Resources._checked;
-
+                        //timer.Tick += Timer_Tick;
+                        
                     });
-
-                }
+                Task task = Task.Run(() => ReplaseDetection());
+                await task;
             }
-            catch
+
+            }
+            catch (Exception e)
             {
+                //replace with logg to file
                 MessageBox.Show($"error in the qr recognition ");
             }
+
         }
+        //need to check if its makes problems in memory allocation
+        private  void ReplaseDetection()
+        {
+
+            Thread.Sleep(1000);
+            loadingGif.Image = Properties.Resources.loading_7528_256;
+            return; 
+        }
+        public void ProcessFrame(Bitmap frame)
+        {
+            _ = Task.Run(async () =>
+            {
+                await _semaphore.WaitAsync();
+                try
+                {
+                    await DecodeFrameAsync(frame);
+                }
+                finally
+                {
+                    _semaphore.Release();
+                }
+            });
+        }
+        private Task DecodeFrameAsync(Bitmap frame)
+        {
+            return Task.Run(() =>
+            {
+                decode_QRtag(frame);
+                Thread.Sleep(10); 
+                return;
+            });
+        }
+       
 
 
         private void CloseVideoSource()
@@ -292,7 +386,19 @@ namespace QRCodeApp
             {
                 if (QrFileTextBox.Text != "")
                 {
-                    string fileName = "myTextFile.txt";
+                    int spaceIndex = QrFileTextBox.Text.IndexOf(' ');
+                    string firstWord="";
+                    if (spaceIndex > 0)
+                    {
+                        firstWord = QrFileTextBox.Text.Substring(0, spaceIndex);
+                    }
+                    else
+                    {
+                        Random random = new Random();
+                        firstWord =  random.Next(1, 220).ToString();
+
+                    }
+                    string fileName = $"{firstWord}File.txt";
                     string downloadsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
                     string filePath = Path.Combine(downloadsFolder, fileName);
                     File.WriteAllText(filePath, QrFileTextBox.Text);
@@ -311,7 +417,7 @@ namespace QRCodeApp
         }
         private void cleanText_empty(object sender, EventArgs e)
         {
-
+            pastedIdQrArr.Clear();
             QrFileTextBox.ResetText();
         }
         private void ChooseDevice_Click(object sender, EventArgs e)
