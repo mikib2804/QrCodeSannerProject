@@ -43,7 +43,7 @@ namespace QRCodeApp
             closewindowIcon = new PictureBox();
             resizePanel = new Panel();
             minusIcon = new PictureBox();
-            plusIcon = new PictureBox();
+            zoomIcon = new PictureBox();
             CameraViewPanel = new Panel();
             allcontant_FolderPanel = new Panel();
             CreatFolderButton = new PictureBox();
@@ -74,7 +74,7 @@ namespace QRCodeApp
             ((System.ComponentModel.ISupportInitialize)closewindowIcon).BeginInit();
             resizePanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)minusIcon).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)plusIcon).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)zoomIcon).BeginInit();
             allcontant_FolderPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)CreatFolderButton).BeginInit();
             contant_MakeFolderPanel.SuspendLayout();
@@ -151,8 +151,8 @@ namespace QRCodeApp
             // fpsLabel
             // 
             fpsLabel.AutoSize = true;
-            fpsLabel.Location = new Point(0, 470);
             fpsLabel.ForeColor = Color.Black;
+            fpsLabel.Location = new Point(0, 470);
             fpsLabel.Name = "fpsLabel";
             fpsLabel.Size = new Size(29, 20);
             fpsLabel.TabIndex = 6;
@@ -209,7 +209,7 @@ namespace QRCodeApp
             // 
             resizePanel.BackColor = SystemColors.ButtonFace;
             resizePanel.Controls.Add(minusIcon);
-            resizePanel.Controls.Add(plusIcon);
+            resizePanel.Controls.Add(zoomIcon);
             resizePanel.Location = new Point(18, 153);
             resizePanel.Name = "resizePanel";
             resizePanel.Size = new Size(39, 101);
@@ -226,19 +226,20 @@ namespace QRCodeApp
             minusIcon.Size = new Size(34, 34);
             minusIcon.TabIndex = 4;
             minusIcon.TabStop = false;
+            minusIcon.Click += MinusIcon_Click;
             // 
-            // plusIcon
+            // zoomIcon
             // 
-            plusIcon.BackColor = Color.White;
-            plusIcon.BackgroundImage = Properties.Resources.plus;
-            plusIcon.BackgroundImageLayout = ImageLayout.Stretch;
-            plusIcon.Cursor = Cursors.Hand;
-            plusIcon.Location = new Point(2, 14);
-            plusIcon.Name = "plusIcon";
-            plusIcon.Size = new Size(34, 34);
-            plusIcon.TabIndex = 0;
-            plusIcon.TabStop = false;
-            plusIcon.Click += pictureBox3_Click;
+            zoomIcon.BackColor = Color.White;
+            zoomIcon.BackgroundImage = Properties.Resources.plus;
+            zoomIcon.BackgroundImageLayout = ImageLayout.Stretch;
+            zoomIcon.Cursor = Cursors.Hand;
+            zoomIcon.Location = new Point(2, 14);
+            zoomIcon.Name = "zoomIcon";
+            zoomIcon.Size = new Size(34, 34);
+            zoomIcon.TabIndex = 0;
+            zoomIcon.TabStop = false;
+            zoomIcon.Click += zoomIcon_Click;
             // 
             // CameraViewPanel
             // 
@@ -476,7 +477,7 @@ namespace QRCodeApp
             ((System.ComponentModel.ISupportInitialize)closewindowIcon).EndInit();
             resizePanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)minusIcon).EndInit();
-            ((System.ComponentModel.ISupportInitialize)plusIcon).EndInit();
+            ((System.ComponentModel.ISupportInitialize)zoomIcon).EndInit();
             allcontant_FolderPanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)CreatFolderButton).EndInit();
             contant_MakeFolderPanel.ResumeLayout(false);
@@ -491,6 +492,7 @@ namespace QRCodeApp
             PerformLayout();
         }
 
+    
 
 
 
@@ -505,7 +507,7 @@ namespace QRCodeApp
         private PictureBox closewindowIcon;
         private Panel resizePanel;
         private PictureBox minusIcon;
-        private PictureBox plusIcon;
+        private PictureBox zoomIcon;
         private Panel CameraViewPanel;
         private PictureBox chooseDevice;
         private ComboBox comboBoxSelectCam;

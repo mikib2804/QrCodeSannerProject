@@ -2,6 +2,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
+using System.Windows.Forms;
 using AForge.Video;
 using AForge.Video.DirectShow;
 using ZXing.Aztec.Internal;
@@ -27,14 +28,14 @@ namespace QRCodeApp
         private Stopwatch stopwatch = new Stopwatch();
         private int frameCount = 0;
         private double fps = 0;
-
+        private float zoomFactor = 1.0f;
         public QrRecognitionView(Control flowLayoutPanel)
         {
             this.flowLayoutPanel = flowLayoutPanel;
             InitializeComponent();
             ClickAnimation(downalodTextFileIcon);
             ClickAnimation(startCamScanIcon);
-            ClickAnimation(plusIcon);
+            ClickAnimation(zoomIcon);
             ClickAnimation(minusIcon);
             ClickAnimation(closewindowIcon);
             ClickAnimation(cleanText);
@@ -142,20 +143,16 @@ namespace QRCodeApp
 
                 });
             }
+            int width = (int)(frame.Width * zoomFactor);
+            int height = (int)(frame.Height * zoomFactor);
             CameraViewPanel.BackColor = Color.Transparent;
-            CameraViewPanel.BackgroundImage = frame.Clone(new Rectangle(0, 0, frame.Width, frame.Height), frame.PixelFormat);
+            CameraViewPanel.BackgroundImage = frame.Clone(new Rectangle(0, 0, width, height), frame.PixelFormat);
             CameraViewPanel.BackgroundImageLayout = ImageLayout.Stretch;
-            //if (frame.RawFormat == null)
-            //{
-            //    ProcessFrame(frame);
-
-            //}
-
-            //Bitmap currentFrame = frame.Clone(new Rectangle(0, 0, frame.Width, frame.Height), frame.PixelFormat);
-            //ProcessFrame(currentFrame);
+            //Size newSize = new Size((int)(width * zoomFactor), (int)(height * zoomFactor));
+            //Bitmap bmp = new Bitmap(copyBit, newSize);
+           
             ProcessFrame(frame);
 
-            //decode_QRtag();
         }
         private bool exists(int number, List<int> listDataid)
         {
@@ -422,6 +419,7 @@ namespace QRCodeApp
         }
         private void ChooseDevice_Click(object sender, EventArgs e)
         {
+            getCamList();
             comboBoxSelectCam.Visible = !comboBoxSelectCam.Visible;
         }
         private bool CheckCorrectFileName()
@@ -557,15 +555,29 @@ namespace QRCodeApp
         {
             throw new NotImplementedException();
         }
+        
+
+        private void zoomIcon_Click(object sender, EventArgs e)
+        {
+            zoomFactor = Math.Max(0.1f, zoomFactor - 0.1f);
+            CameraViewPanel.AutoScrollPosition = new Point(200, 10* (int)zoomFactor);
+
+            Invalidate(); 
+        }
+        private void MinusIcon_Click(object sender, EventArgs e)
+        {
+            if(zoomFactor< 1.0f)
+            {
+                zoomFactor += 0.1f; 
+
+                Invalidate();
+            }
+            
+        }
+
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
         }
-
-        private void pictureBox3_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void pictureBox6_Click(object sender, EventArgs e)
         {
 
@@ -608,7 +620,7 @@ namespace QRCodeApp
 
         private void CreatFolderButton_Click(object sender, EventArgs e)
         {
-            passwordTextBox.Text = "Base_108$";
+            //the password:Base_108$
             SubmitFolder submitFolder = new SubmitFolder(fNameTextBox.Text, descriptionTextBox.Text,passwordTextBox.Text, TextList, fileNamesArr);
             if (submitFolder.CheckAndSaveNewFolder())
             {

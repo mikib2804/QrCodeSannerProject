@@ -16,7 +16,7 @@ namespace MyWinFormsApp
         private Panel leftNavBar;
         private Button btnShowQr;
 
-        private Label displayProgramImg;
+        private PictureBox displayProgramImg;
         private Label labLineStyle2;
         private Panel contentPanel;
         private Label lab_label1;
@@ -44,13 +44,14 @@ namespace MyWinFormsApp
             lab_ProjectTl = new Label();
             labLineStyle = new Label();
             labLineStyle2 = new Label();
-            displayProgramImg = new Label();
+            displayProgramImg = new PictureBox();
             contentPanel = new Panel();
             leftNavBar = new Panel();
+            Version = new Label();
             ScanLayOut = new Button();
             created_By = new Label();
             flowLayoutPanel = new FlowLayoutPanel();
-            Version = new Label();
+            ((System.ComponentModel.ISupportInitialize)displayProgramImg).BeginInit();
             leftNavBar.SuspendLayout();
             SuspendLayout();
             // 
@@ -94,7 +95,7 @@ namespace MyWinFormsApp
             loadImagesButton.Name = "loadImagesButton";
             loadImagesButton.Size = new Size(150, 40);
             loadImagesButton.TabIndex = 5;
-            loadImagesButton.Text = "Load Images Button ";
+            loadImagesButton.Text = "Load Folders";
             loadImagesButton.Click += ShowTheQrList;
             // 
             // lab_label1
@@ -144,13 +145,15 @@ namespace MyWinFormsApp
             // 
             // displayProgramImg
             // 
-            displayProgramImg.BackgroundImageLayout = ImageLayout.Center;
-            displayProgramImg.FlatStyle = FlatStyle.Flat;
-            displayProgramImg.Image = Resources.ResizedImg;
-            displayProgramImg.Location = new Point(3, 122);
+            displayProgramImg.BackColor = Color.Transparent;
+            displayProgramImg.ForeColor = SystemColors.ControlText;
+            displayProgramImg.Image = Resources.IMG_0796;
+            displayProgramImg.Location = new Point(3, 119);
             displayProgramImg.Name = "displayProgramImg";
             displayProgramImg.Size = new Size(171, 168);
+            displayProgramImg.SizeMode = PictureBoxSizeMode.StretchImage;
             displayProgramImg.TabIndex = 8;
+            displayProgramImg.TabStop = false;
             displayProgramImg.Click += displayProgramImg_Click;
             // 
             // contentPanel
@@ -181,6 +184,16 @@ namespace MyWinFormsApp
             leftNavBar.Name = "leftNavBar";
             leftNavBar.Size = new Size(178, 700);
             leftNavBar.TabIndex = 0;
+            // 
+            // Version
+            // 
+            Version.AutoSize = true;
+            Version.ForeColor = Color.White;
+            Version.Location = new Point(45, 671);
+            Version.Name = "Version";
+            Version.Size = new Size(89, 20);
+            Version.TabIndex = 11;
+            Version.Text = "Vesion: 0.1.0";
             // 
             // ScanLayOut
             // 
@@ -224,16 +237,6 @@ namespace MyWinFormsApp
             flowLayoutPanel.TabIndex = 2;
             flowLayoutPanel.Paint += flowLayoutPanel_Paint_1;
             // 
-            // Version
-            // 
-            Version.AutoSize = true;
-            Version.ForeColor = Color.White;
-            Version.Location = new Point(45, 671);
-            Version.Name = "Version";
-            Version.Size = new Size(89, 20);
-            Version.TabIndex = 11;
-            Version.Text = "Vesion: 0.1.0";
-            // 
             // FormCheckTwo
             // 
             BackColor = Color.FromArgb(208, 215, 222);
@@ -248,6 +251,7 @@ namespace MyWinFormsApp
             StartPosition = FormStartPosition.CenterScreen;
             Text = "File Scanner App";
             Load += FormCheckTwo_Load;
+            ((System.ComponentModel.ISupportInitialize)displayProgramImg).EndInit();
             leftNavBar.ResumeLayout(false);
             leftNavBar.PerformLayout();
             ResumeLayout(false);
