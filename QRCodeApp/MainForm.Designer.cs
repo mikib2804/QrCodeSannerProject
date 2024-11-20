@@ -51,8 +51,23 @@ namespace MyWinFormsApp
             ScanLayOut = new Button();
             created_By = new Label();
             flowLayoutPanel = new FlowLayoutPanel();
+            mainGridHelpPanel = new Panel();
+            helpInfoBtn = new PictureBox();
+            GridViewHelp = new Panel();
+            CloseHelpIcon = new PictureBox();
+            nextSlideHelp = new PictureBox();
+            prevSlideHelp = new PictureBox();
+            qrNumber = new Label();
+            HelpImgPanelBox = new Panel();
             ((System.ComponentModel.ISupportInitialize)displayProgramImg).BeginInit();
             leftNavBar.SuspendLayout();
+            flowLayoutPanel.SuspendLayout();
+            mainGridHelpPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)helpInfoBtn).BeginInit();
+            GridViewHelp.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)CloseHelpIcon).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nextSlideHelp).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)prevSlideHelp).BeginInit();
             SuspendLayout();
             // 
             // btnShowF_Files
@@ -193,7 +208,7 @@ namespace MyWinFormsApp
             Version.Name = "Version";
             Version.Size = new Size(89, 20);
             Version.TabIndex = 11;
-            Version.Text = "Vesion: 0.1.0";
+            Version.Text = "Vesion: 0.1.2";
             // 
             // ScanLayOut
             // 
@@ -230,6 +245,7 @@ namespace MyWinFormsApp
             flowLayoutPanel.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             flowLayoutPanel.AutoScroll = true;
             flowLayoutPanel.BackgroundImageLayout = ImageLayout.Zoom;
+            flowLayoutPanel.Controls.Add(mainGridHelpPanel);
             flowLayoutPanel.Font = new Font("Segoe UI Symbol", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             flowLayoutPanel.ForeColor = Color.White;
             flowLayoutPanel.Location = new Point(184, 0);
@@ -238,7 +254,99 @@ namespace MyWinFormsApp
             flowLayoutPanel.TabIndex = 2;
             flowLayoutPanel.Paint += flowLayoutPanel_Paint_1;
             // 
-            // FormCheckTwo
+            // mainGridHelpPanel
+            // 
+            mainGridHelpPanel.BackColor = Color.Transparent;
+            mainGridHelpPanel.Controls.Add(helpInfoBtn);
+            mainGridHelpPanel.Controls.Add(GridViewHelp);
+            mainGridHelpPanel.Location = new Point(3, 3);
+            mainGridHelpPanel.Name = "mainGridHelpPanel";
+            mainGridHelpPanel.Size = new Size(1231, 685);
+            mainGridHelpPanel.TabIndex = 0;
+            // 
+            // helpInfoBtn
+            // 
+            helpInfoBtn.BackColor = Color.Transparent;
+            helpInfoBtn.BackgroundImage = Resources.question1;
+            helpInfoBtn.BackgroundImageLayout = ImageLayout.Stretch;
+            helpInfoBtn.Cursor = Cursors.Hand;
+            helpInfoBtn.Location = new Point(1159, 20);
+            helpInfoBtn.Name = "helpInfoBtn";
+            helpInfoBtn.Size = new Size(56, 48);
+            helpInfoBtn.TabIndex = 9;
+            helpInfoBtn.TabStop = false;
+            helpInfoBtn.Click += HelpInfoBtn_Click;
+            // 
+            // GridViewHelp
+            // 
+            GridViewHelp.BackColor = Color.White;
+            GridViewHelp.Controls.Add(CloseHelpIcon);
+            GridViewHelp.Controls.Add(nextSlideHelp);
+            GridViewHelp.Controls.Add(prevSlideHelp);
+            GridViewHelp.Controls.Add(qrNumber);
+            GridViewHelp.Controls.Add(HelpImgPanelBox);
+            GridViewHelp.Location = new Point(145, 9);
+            GridViewHelp.Name = "GridViewHelp";
+            GridViewHelp.Size = new Size(983, 673);
+            GridViewHelp.TabIndex = 7;
+            GridViewHelp.Visible = false;
+            // 
+            // CloseHelpIcon
+            // 
+            CloseHelpIcon.BackColor = Color.Transparent;
+            CloseHelpIcon.BackgroundImage = Resources.close1;
+            CloseHelpIcon.BackgroundImageLayout = ImageLayout.Stretch;
+            CloseHelpIcon.Cursor = Cursors.Hand;
+            CloseHelpIcon.Location = new Point(944, 20);
+            CloseHelpIcon.Name = "CloseHelpIcon";
+            CloseHelpIcon.Size = new Size(27, 27);
+            CloseHelpIcon.TabIndex = 8;
+            CloseHelpIcon.TabStop = false;
+            CloseHelpIcon.Click += CloseHelpIcon_Click;
+            // 
+            // nextSlideHelp
+            // 
+            nextSlideHelp.Cursor = Cursors.Hand;
+            nextSlideHelp.Image = Resources.next;
+            nextSlideHelp.Location = new Point(535, 629);
+            nextSlideHelp.Name = "nextSlideHelp";
+            nextSlideHelp.Size = new Size(31, 31);
+            nextSlideHelp.SizeMode = PictureBoxSizeMode.StretchImage;
+            nextSlideHelp.TabIndex = 7;
+            nextSlideHelp.TabStop = false;
+            nextSlideHelp.Click += NextSlideHelp_Click;
+            // 
+            // prevSlideHelp
+            // 
+            prevSlideHelp.Cursor = Cursors.Hand;
+            prevSlideHelp.Image = Resources.back;
+            prevSlideHelp.Location = new Point(376, 629);
+            prevSlideHelp.Name = "prevSlideHelp";
+            prevSlideHelp.Size = new Size(31, 31);
+            prevSlideHelp.SizeMode = PictureBoxSizeMode.StretchImage;
+            prevSlideHelp.TabIndex = 6;
+            prevSlideHelp.TabStop = false;
+            prevSlideHelp.Click += PrevSlideHelp_Click;
+            // 
+            // qrNumber
+            // 
+            qrNumber.AutoSize = true;
+            qrNumber.ForeColor = Color.Black;
+            qrNumber.Location = new Point(466, 697);
+            qrNumber.Name = "qrNumber";
+            qrNumber.Size = new Size(0, 20);
+            qrNumber.TabIndex = 4;
+            // 
+            // HelpImgPanelBox
+            // 
+            HelpImgPanelBox.BackgroundImageLayout = ImageLayout.Stretch;
+            HelpImgPanelBox.BorderStyle = BorderStyle.FixedSingle;
+            HelpImgPanelBox.Location = new Point(45, 20);
+            HelpImgPanelBox.Name = "HelpImgPanelBox";
+            HelpImgPanelBox.Size = new Size(881, 594);
+            HelpImgPanelBox.TabIndex = 1;
+            // 
+            // MainForm
             // 
             BackColor = Color.FromArgb(208, 215, 222);
             ClientSize = new Size(1430, 700);
@@ -248,18 +356,34 @@ namespace MyWinFormsApp
             FormBorderStyle = FormBorderStyle.FixedSingle;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MaximizeBox = false;
-            Name = "FormCheckTwo";
+            Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "File Scanner App";
             Load += FormCheckTwo_Load;
             ((System.ComponentModel.ISupportInitialize)displayProgramImg).EndInit();
             leftNavBar.ResumeLayout(false);
             leftNavBar.PerformLayout();
+            flowLayoutPanel.ResumeLayout(false);
+            mainGridHelpPanel.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)helpInfoBtn).EndInit();
+            GridViewHelp.ResumeLayout(false);
+            GridViewHelp.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)CloseHelpIcon).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nextSlideHelp).EndInit();
+            ((System.ComponentModel.ISupportInitialize)prevSlideHelp).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
         private Button ScanLayOut;
         private Label Version;
+        private Panel mainGridHelpPanel;
+        private Panel GridViewHelp;
+        private Label qrNumber;
+        private Panel HelpImgPanelBox;
+        private PictureBox nextSlideHelp;
+        private PictureBox prevSlideHelp;
+        private PictureBox CloseHelpIcon;
+        private PictureBox helpInfoBtn;
     }
 }

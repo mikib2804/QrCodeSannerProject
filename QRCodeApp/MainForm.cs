@@ -17,29 +17,38 @@ using QRCodeApp.Properties;
 using System.Drawing.Drawing2D;
 using QRCodeApp;
 using Microsoft.WindowsAPICodePack.Dialogs;
+using System.Linq;
 namespace MyWinFormsApp
 {
     public partial class MainForm : Form
     {
+        int counterSlide = 1;
+        string[] files = Directory.GetFiles($"..\\..\\..\\Help_Img");
         public MainForm()
         {
             InitializeComponent();
-            ClickAnimation();
+            HelpImgPanelBox.BackgroundImage = Image.FromFile($"..\\..\\..\\Help_Img\\Screenshot_1.png");
+
+            ClickAnimation(nextSlideHelp);
+            ClickAnimation(prevSlideHelp);
+            ClickAnimation(CloseHelpIcon);
+            ClickAnimation(helpInfoBtn);
+            roundedCorner(GridViewHelp);
         }
-        private void ClickAnimation()
+        private void ClickAnimation(Control programLayout)
         {
-            Size originalSize = ScanLayOut.Size;
-            Point originalLocation = ScanLayOut.Location;
-            ScanLayOut.MouseDown += (s, e) =>
+            Size originalSize = programLayout.Size;
+            Point originalLocation = programLayout.Location;
+            programLayout.MouseDown += (s, e) =>
             {
-                ScanLayOut.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
-                ScanLayOut.Location = new Point(originalLocation.X + (originalSize.Width - ScanLayOut.Width) / 2,
-                                                originalLocation.Y + (originalSize.Height - ScanLayOut.Height) / 2);
+                programLayout.Size = new Size((int)(originalSize.Width * 0.9), (int)(originalSize.Height * 0.9));
+                programLayout.Location = new Point(originalLocation.X + (originalSize.Width - programLayout.Width) / 2,
+                                                originalLocation.Y + (originalSize.Height - programLayout.Height) / 2);
             };
-            ScanLayOut.MouseUp += (s, e) =>
+            programLayout.MouseUp += (s, e) =>
             {
-                ScanLayOut.Size = originalSize;
-                ScanLayOut.Location = originalLocation;
+                programLayout.Size = originalSize;
+                programLayout.Location = originalLocation;
             };
         }
         private string[] FolderFilesList;
@@ -144,6 +153,7 @@ namespace MyWinFormsApp
                 10  // Bottom padding
                 ),
             };
+
             //folderSelectPanel.Paint += (s, e) =>
             //{
             //    int radius = 20;
@@ -295,7 +305,35 @@ namespace MyWinFormsApp
             TextToQrGen textToQrGen = new TextToQrGen();
             textToQrGen.CreateFilesDisplay(TextBoxViewPanel);
         }
+        private void PrevSlideHelp_Click(object sender, EventArgs e)
+        {
+            if (counterSlide > 1 )
+            {
+                counterSlide -= 1;
+                HelpImgPanelBox.BackgroundImage = Image.FromFile($"..\\..\\..\\Help_Img\\Screenshot_{counterSlide}.png");
+                
+            }
+        }
 
+        private void NextSlideHelp_Click(object sender, EventArgs e)
+        {
+            if (counterSlide < files.Length)
+            {
+                counterSlide += 1;
+                HelpImgPanelBox.BackgroundImage = Image.FromFile($"..\\..\\..\\Help_Img\\Screenshot_{counterSlide}.png");
+                
+
+            }
+            
+        }
+        private void CloseHelpIcon_Click(object sender, EventArgs e)
+        {
+            GridViewHelp.Visible = !GridViewHelp.Visible;
+        }
+        private void HelpInfoBtn_Click(object sender, EventArgs e)
+        {
+            GridViewHelp.Visible = !GridViewHelp.Visible;
+        }
         private void Form1_Load(object sender, EventArgs e)
         {
 
