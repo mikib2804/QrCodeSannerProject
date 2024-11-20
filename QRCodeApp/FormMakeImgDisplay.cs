@@ -14,7 +14,7 @@ namespace MyWinFormsApp
 
     public partial class FormMakeImgDisplay 
     {
-        public System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormCheckTwo));
+        public System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
         private FlowLayoutPanel flowLayoutPanel;
         private Panel contentPanel;
         private Panel localPanel;
@@ -22,6 +22,7 @@ namespace MyWinFormsApp
         private string baseFolderName;
         private FlowLayoutPanel navPanel;
         private System.Windows.Forms.ComboBox customComboBox;
+        Logger logger=new Logger();
         public FormMakeImgDisplay(FlowLayoutPanel flowLayoutPanel, Panel contentPanel,string folderSelectedName="empty")
         {
             this.folderSelectedName = folderSelectedName;
@@ -153,6 +154,7 @@ namespace MyWinFormsApp
             }
             else
             {
+                logger.Log($"The specified folder does not exist.{MessageBoxButtons.OK} \"Error\" {MessageBoxIcon.Error} ");
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -215,6 +217,7 @@ namespace MyWinFormsApp
             }
             else
             {
+                logger.Log($"The specified folder does not exist.{MessageBoxButtons.OK} \"Error\" {MessageBoxIcon.Error} ");
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -339,8 +342,9 @@ namespace MyWinFormsApp
             }
             else
             {
+                logger.Log($"The specified folder does not exist.{MessageBoxButtons.OK} \"Error\" {MessageBoxIcon.Error} ");
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return [];
+                return Array.Empty<string>(); ;
             }
                      
         }

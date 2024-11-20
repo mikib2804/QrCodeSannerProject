@@ -12,7 +12,7 @@ namespace QRCodeApp
 {
     internal class ShowTextFolder
     {
-        public System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormCheckTwo));
+        public System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
         private FlowLayoutPanel flowLayoutPanel;
         private Panel contentPanel;
         private Panel localPanel;
@@ -20,7 +20,7 @@ namespace QRCodeApp
         private string baseFolderName;
         private FlowLayoutPanel navPanel;
         private System.Windows.Forms.ComboBox customComboBox;
-
+        Logger logger=new Logger();
         public ShowTextFolder(FlowLayoutPanel flowLayoutPanel, Panel contentPanel, string folderSelectedName = "empty")
         {
             this.folderSelectedName = folderSelectedName;
@@ -183,6 +183,7 @@ namespace QRCodeApp
             }
             else
             {
+                logger.Log( $"The specified folder does not exist.{MessageBoxButtons.OK} \"Error\" {MessageBoxIcon.Error} ");
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -221,6 +222,7 @@ namespace QRCodeApp
             }
             else
             {
+                logger.Log($"The specified folder does not exist.{MessageBoxButtons.OK} \"Error\" {MessageBoxIcon.Error} ");
                 MessageBox.Show("The specified folder does not exist.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

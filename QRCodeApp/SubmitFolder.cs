@@ -15,7 +15,7 @@ namespace QRCodeApp
         public string Password { get; set; }
         public List<string> FilesContantArr { get; set; }
         public List<string> fileNamesArr { get; set; }
-
+        Logger logger=new Logger(); 
 
         public SubmitFolder(string folderName, string folderDescription, string password, List<string> filesContant, List<string> fileNamesArr)
         {
@@ -43,6 +43,7 @@ namespace QRCodeApp
             if (!Directory.Exists(folder))
             {
                 Directory.CreateDirectory(folder);
+                logger.Log($"Created directory: {folder}");
                 Console.WriteLine($"Created directory: {folder}");
             }
         }
@@ -85,7 +86,7 @@ namespace QRCodeApp
             }
             catch (Exception e)
             {
-                Console.WriteLine("Executing finally block.");
+                logger.Log($"Exception{e}");
                 return false;
             }
         }

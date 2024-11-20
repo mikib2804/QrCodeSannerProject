@@ -11,6 +11,8 @@ namespace QRCodeApp
 {
     internal class TextToQrGen
     {
+        Logger logger = new Logger();
+
         public TextToQrGen() { }
 
         public void CreateFilesDisplay(FlowLayoutPanel mainGridPanel)
@@ -124,9 +126,14 @@ namespace QRCodeApp
             submitButton.Click += (sender, e) =>
             {
 
-                RemoveLoadingGif(QRViewPanel);
-                GetQRcode getQRcode = new GetQRcode("",largeTextBox.Text);
-                getQRcode.createQrFromTempList(QRViewPanel);
+                if (largeTextBox.Text != "")
+                {
+                    RemoveLoadingGif(QRViewPanel);
+                    GetQRcode getQRcode = new GetQRcode("", largeTextBox.Text);
+                    getQRcode.createQrFromTempList(QRViewPanel);
+                    logger.Log("Error no text for qr generation");
+                }
+                
             };
             PictureBox ClearTrashButton = new PictureBox
             {
@@ -180,21 +187,36 @@ namespace QRCodeApp
                     BackColor = Color.Transparent,
 
                 };
-                
+
+                //PictureBox loadingGif = new PictureBox
+                //{
+                //    Width = 400,
+                //    Height = 400,
+                //    Name = "loadingGif",
+                //    SizeMode = PictureBoxSizeMode.StretchImage,
+                //    //Dock = DockStyle.Fill, // Fill the panel
+                //    Image = (Image)Resources.IMG_0876_3_,
+                //    Margin = new Padding(
+                // 215,  // Horizontal center
+                // 140, // vertical center
+                // 0,  // Right padding
+                // 0  // Bottom padding
+                // ),
+                //};
                 PictureBox loadingGif = new PictureBox
                 {
-                    Width = 400,
-                    Height = 400,
+                    Width = 150,
+                    Height = 150,
                     Name = "loadingGif",
                     SizeMode = PictureBoxSizeMode.StretchImage,
                     //Dock = DockStyle.Fill, // Fill the panel
-                    Image = (Image)Resources.IMG_0876_3_,
+                    Image = (Image)Resources.loading_7528_256,
                     Margin = new Padding(
-                 215,  // Horizontal center
-                 140, // vertical center
-                 0,  // Right padding
-                 0  // Bottom padding
-                 ),
+             340,  // Horizontal center
+             250, // vertical center
+             0,  // Right padding
+             0  // Bottom padding
+             ),
                 };
                 ContantPannel.Controls.Add(loadingGif);
                 panel.Controls.Add(ContantPannel);

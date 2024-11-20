@@ -31,6 +31,7 @@ namespace QRCodeApp
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(QrRecognitionView));
             panel1 = new Panel();
             folderizeButton = new PictureBox();
             startCamScanIcon = new PictureBox();
@@ -64,6 +65,8 @@ namespace QRCodeApp
             createFile = new Button();
             fileNameBox = new TextBox();
             closeAddFile = new PictureBox();
+            saveEditedFile = new PictureBox();
+            copyBtn = new PictureBox();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)folderizeButton).BeginInit();
             ((System.ComponentModel.ISupportInitialize)startCamScanIcon).BeginInit();
@@ -83,6 +86,8 @@ namespace QRCodeApp
             ((System.ComponentModel.ISupportInitialize)addNewTextFile).BeginInit();
             addFilePanel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)closeAddFile).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)saveEditedFile).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)copyBtn).BeginInit();
             SuspendLayout();
             // 
             // panel1
@@ -451,10 +456,36 @@ namespace QRCodeApp
             closeAddFile.TabStop = false;
             closeAddFile.Click += CloseAddFile_Click;
             // 
+            // saveEditedFile
+            // 
+            saveEditedFile.Cursor = Cursors.Hand;
+            saveEditedFile.Image = (Image)resources.GetObject("saveEditedFile.Image");
+            saveEditedFile.Location = new Point(1213, 267);
+            saveEditedFile.Name = "saveEditedFile";
+            saveEditedFile.Size = new Size(46, 46);
+            saveEditedFile.SizeMode = PictureBoxSizeMode.StretchImage;
+            saveEditedFile.TabIndex = 8;
+            saveEditedFile.TabStop = false;
+            saveEditedFile.Click += SaveEditedFile_Click;
+            // 
+            // copyBtn
+            // 
+            copyBtn.Cursor = Cursors.Hand;
+            copyBtn.Image = Properties.Resources.copy;
+            copyBtn.Location = new Point(57, 142);
+            copyBtn.Name = "copyBtn";
+            copyBtn.Size = new Size(25, 27);
+            copyBtn.SizeMode = PictureBoxSizeMode.StretchImage;
+            copyBtn.TabIndex = 9;
+            copyBtn.TabStop = false;
+            copyBtn.Click += copyBtn_Click;
+            // 
             // QrRecognitionView
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(copyBtn);
+            Controls.Add(saveEditedFile);
             Controls.Add(allcontant_FolderPanel);
             Controls.Add(addFilePanel2);
             Controls.Add(textFilesShow);
@@ -488,11 +519,14 @@ namespace QRCodeApp
             addFilePanel2.ResumeLayout(false);
             addFilePanel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)closeAddFile).EndInit();
+            ((System.ComponentModel.ISupportInitialize)saveEditedFile).EndInit();
+            ((System.ComponentModel.ISupportInitialize)copyBtn).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
-    
+
+
 
 
 
@@ -531,5 +565,7 @@ namespace QRCodeApp
         private TextBox descriptionTextBox;
         private TextBox fNameTextBox;
         private Label fpsLabel;
+        private PictureBox saveEditedFile;
+        private PictureBox copyBtn;
     }
 }

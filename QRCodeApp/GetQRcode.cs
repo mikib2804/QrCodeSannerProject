@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Diagnostics.Metrics;
 using System.Reflection;
+using QRCodeApp;
 
 namespace MyWinFormsApp
 {
@@ -23,6 +24,7 @@ namespace MyWinFormsApp
         string filePathBase;
         string textData;
         List<string> spitedFile = new List<string>();
+        Logger logger=new Logger();
         public GetQRcode()
         {
         }
@@ -81,6 +83,7 @@ namespace MyWinFormsApp
             if (size > 1662)
             {
                 Console.WriteLine("sizeeee is NOT valid!!:{0}", size);
+                logger.Log($"sizeeee is NOT valid!!:{size}");
                 return false;
             }
             Console.WriteLine("size valid!!:{0}", size);
@@ -136,8 +139,6 @@ namespace MyWinFormsApp
                 using (Brush textBrush = new SolidBrush(Color.Black))
                 {
                     imageBinaryGraphics.DrawString(textFromTextBox, font, textBrush, new Point(-30, 0));
-
-                    //imageBinaryGraphics.DrawString(textFromTextBox, font, textBrush, new PointF(0, 0));
                 }
             }
             qrCodePictureBox.Image = bitmap;

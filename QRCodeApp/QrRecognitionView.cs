@@ -21,7 +21,7 @@ namespace QRCodeApp
         List<string> TextList = new List<string>();
         private System.Windows.Forms.Timer timer;
         private int counter = 0;
-        bool CancellationRequested=false;
+        bool CancellationRequested = false;
         private SemaphoreSlim _semaphore;
         private int _maxConcurrency = 4;
         List<int> pastedIdQrArr = new List<int>();
@@ -29,6 +29,8 @@ namespace QRCodeApp
         private int frameCount = 0;
         private double fps = 0;
         private float zoomFactor = 1.0f;
+        private int curentFIle = 0;
+        Logger logger = new Logger();
         public QrRecognitionView(Control flowLayoutPanel)
         {
             this.flowLayoutPanel = flowLayoutPanel;
@@ -43,6 +45,8 @@ namespace QRCodeApp
             ClickAnimation(loadingGif);
             ClickAnimation(folderizeButton);
             ClickAnimation(addNewTextFile);
+            ClickAnimation(copyBtn);
+            ClickAnimation(saveEditedFile);
             ClickAnimation(CreatFolderButton);
             roundedCorner(addFilePanel2);
             roundedCorner(CameraViewPanel);
@@ -60,11 +64,11 @@ namespace QRCodeApp
             //};
 
             //timer.Tick += Timer_Tick;
-            
+
             _semaphore = new SemaphoreSlim(_maxConcurrency);
             //timer = new System.Windows.Forms.Timer();
             //timer.Interval = 2; 
-            
+
 
 
         }
@@ -100,18 +104,29 @@ namespace QRCodeApp
             if (videoDevices.Count > 0)
             {
                 //videoSource = new VideoCaptureDevice(videoDevices[0].MonikerString);
-                videoSource = new VideoCaptureDevice(videoDevices[comboBoxSelectCam.SelectedIndex].MonikerString);
+                if (comboBoxSelectCam.SelectedIndex == -1)
+                {
+                    videoSource = new VideoCaptureDevice(videoDevices[0].MonikerString);
+                }
+                else
+                {
+                    videoSource = new VideoCaptureDevice(videoDevices[comboBoxSelectCam.SelectedIndex].MonikerString);
+
+                }
                 videoSource.NewFrame += new NewFrameEventHandler(VideoSource_NewFrame);
 
                 videoSource.Start();
             }
             else
             {
+                logger.Log("No video sources found.");
                 MessageBox.Show("No video sources found.");
             }
         }
         private void comboBoxSelectCam_SelectedIndexChanged(object sender, EventArgs e)
         {
+            //getCamList();
+
             string selectedItem = comboBoxSelectCam.SelectedItem?.ToString();
             int selectedIndex = comboBoxSelectCam.SelectedIndex;
             CloseVideoSource();
@@ -150,7 +165,7 @@ namespace QRCodeApp
             CameraViewPanel.BackgroundImageLayout = ImageLayout.Stretch;
             //Size newSize = new Size((int)(width * zoomFactor), (int)(height * zoomFactor));
             //Bitmap bmp = new Bitmap(copyBit, newSize);
-           
+
             ProcessFrame(frame);
 
         }
@@ -175,7 +190,7 @@ namespace QRCodeApp
                 values[1] = qrText.Substring(hashingStartIndex, hashingEndIndex - hashingStartIndex);
 
             }
-            
+
             return values;
         }
         private string removeData(string qrText)
@@ -208,16 +223,18 @@ namespace QRCodeApp
                     string decoded = result.Text.Trim();
                     string[] data = CheckIsCorrect_Qr(decoded);
 
-                    if (data.Length < 1|| string.IsNullOrEmpty(data[0]))
+                    if (data.Length < 1 || string.IsNullOrEmpty(data[0]))
                     {
+                        logger.Log("string Is Null Or Empty");
                         return;
-                        
+
                     }
                     bool existId = exists(Int32.Parse(data[0]), pastedIdQrArr);
-                    decoded= removeData(decoded);
+                    decoded = removeData(decoded);
                     if (data[1] != "QRH_SQr108" || existId == true)
                     {
                         //MessageBox.Show($"error in the qr recognition {result} ");
+                        logger.Log("error in the qr recognition qr data problem");
                         return;
                     }
 
@@ -227,27 +244,28 @@ namespace QRCodeApp
                         QrFileTextBox.AppendText(decoded);
                         loadingGif.Image = Properties.Resources._checked;
                         //timer.Tick += Timer_Tick;
-                        
+
                     });
-                Task task = Task.Run(() => ReplaseDetection());
-                await task;
-            }
+                    Task task = Task.Run(() => ReplaseDetection());
+                    await task;
+                }
 
             }
             catch (Exception e)
             {
                 //replace with logg to file
+                logger.Log($"error in the qr recognition ");
                 MessageBox.Show($"error in the qr recognition ");
             }
 
         }
         //need to check if its makes problems in memory allocation
-        private  void ReplaseDetection()
+        private void ReplaseDetection()
         {
 
             Thread.Sleep(1000);
             loadingGif.Image = Properties.Resources.loading_7528_256;
-            return; 
+            return;
         }
         public void ProcessFrame(Bitmap frame)
         {
@@ -257,6 +275,10 @@ namespace QRCodeApp
                 try
                 {
                     await DecodeFrameAsync(frame);
+                }
+                catch
+                {
+                    logger.Log("semaphore certation error");
                 }
                 finally
                 {
@@ -269,33 +291,40 @@ namespace QRCodeApp
             return Task.Run(() =>
             {
                 decode_QRtag(frame);
-                Thread.Sleep(10); 
+                Thread.Sleep(10);
                 return;
             });
         }
-       
+
 
 
         private void CloseVideoSource()
         {
-            if (!(videoSource == null))
-                if (videoSource.IsRunning)
-                {
-                    videoSource.SignalToStop();
-                    videoSource = null;
-                }
+            if (videoSource != null && videoSource.IsRunning)
+            {
+                videoSource.SignalToStop();  
+                videoSource.WaitForStop();   
+                videoSource = null;          
+            }
+            if (CameraViewPanel.BackgroundImage != null)
+            {
+                CameraViewPanel.BackgroundImage.Dispose();
+                CameraViewPanel.BackgroundImage = null;
+            }
+
+
         }
 
         // Stop the video source if it's running
-        protected override void OnHandleDestroyed(EventArgs e)
-        {
-            if (videoSource != null && videoSource.IsRunning)
-            {
-                videoSource.SignalToStop();
-                videoSource.WaitForStop();
-            }
-            base.OnHandleDestroyed(e);
-        }
+        //protected override void OnHandleDestroyed(EventArgs e)
+        //{
+        //    if (videoSource != null && videoSource.IsRunning)
+        //    {
+        //        videoSource.SignalToStop();
+        //        videoSource.WaitForStop();
+        //    }
+        //    base.OnHandleDestroyed(e);
+        //}
         private void ClickAnimation(Control programLayout)
         {
             Size originalSize = programLayout.Size;
@@ -345,11 +374,11 @@ namespace QRCodeApp
                 {
                     comboBoxSelectCam.Items.Add(device.Name);
                 }
-                comboBoxSelectCam.SelectedIndex = 0; //make dafault to first cam
             }
             catch (ApplicationException)
             {
                 DeviceExist = false;
+                logger.Log("No capture device on your system");
                 comboBoxSelectCam.Items.Add("No capture device on your system");
             }
         }
@@ -369,8 +398,17 @@ namespace QRCodeApp
         }
         private void StartCamScanIcon_Click(object sender, EventArgs e)
         {
-            qrScanWindowPanel.Visible = true;
-            InitializeCamera();
+            if (qrScanWindowPanel.Visible == true)
+            {
+                qrScanWindowPanel.Visible = false;
+                CloseVideoSource();
+            }
+            else {
+                InitializeCamera();
+                qrScanWindowPanel.Visible = true  ;
+
+
+            }
         }
         private void closewindowIcon_Click(object sender, EventArgs e)
         {
@@ -384,7 +422,7 @@ namespace QRCodeApp
                 if (QrFileTextBox.Text != "")
                 {
                     int spaceIndex = QrFileTextBox.Text.IndexOf(' ');
-                    string firstWord="";
+                    string firstWord = "";
                     if (spaceIndex > 0)
                     {
                         firstWord = QrFileTextBox.Text.Substring(0, spaceIndex);
@@ -392,7 +430,7 @@ namespace QRCodeApp
                     else
                     {
                         Random random = new Random();
-                        firstWord =  random.Next(1, 220).ToString();
+                        firstWord = random.Next(1, 220).ToString();
 
                     }
                     string fileName = $"{firstWord}File.txt";
@@ -403,12 +441,14 @@ namespace QRCodeApp
                 }
                 else
                 {
+                    logger.Log("Exception: empty string \n No string to show");
                     MessageBox.Show($"Exception: empty string \n No string to show");
                 }
 
             }
             catch (Exception er)
             {
+                logger.Log($"Exception: {er.Message}");
                 MessageBox.Show($"Exception: {er.Message}");
             }
         }
@@ -437,7 +477,7 @@ namespace QRCodeApp
 
             if (CheckCorrectFileName())
             {
-                
+
 
                 FlowLayoutPanel fileDisplayPanel = new System.Windows.Forms.FlowLayoutPanel
                 {
@@ -463,14 +503,14 @@ namespace QRCodeApp
                     Size = new System.Drawing.Size(55, 27),
                     ForeColor = System.Drawing.Color.Black,
                     Cursor = Cursors.Hand,
-                    
+
                 };
                 Label label1 = new Label
                 {
                     Text = $"{fileNameBox.Text}",
-                    AutoSize = true ,
-                    
-                    
+                    AutoSize = true,
+
+
                 };
 
                 fileBtn.Controls.Add(label1);
@@ -493,13 +533,14 @@ namespace QRCodeApp
             }
             else
             {
+                logger.Log("file name Invalid ");
                 MessageBox.Show("file name Invalid ");
             }
 
         }
-        private void FixTagNumberArray(Control.ControlCollection controls,Control control)
+        private void FixTagNumberArray(Control.ControlCollection controls, Control control)
         {
-            int index=controls.IndexOf(control);
+            int index = controls.IndexOf(control);
             int count = 0;
             foreach (Control ctrl in controls)
             {
@@ -511,7 +552,7 @@ namespace QRCodeApp
             }
 
         }
-        private void RemoveFile_Click(object? sender, EventArgs e, int index,FlowLayoutPanel textFilesShow, FlowLayoutPanel fileDisplayPanel, Control.ControlCollection controls)
+        private void RemoveFile_Click(object? sender, EventArgs e, int index, FlowLayoutPanel textFilesShow, FlowLayoutPanel fileDisplayPanel, Control.ControlCollection controls)
         {
             FixTagNumberArray(controls, fileDisplayPanel);
             textFilesShow.Controls.Remove(fileDisplayPanel);
@@ -525,6 +566,7 @@ namespace QRCodeApp
         {
             if (indexp >= 0 && indexp <= TextList.Count)
             {
+                this.curentFIle = indexp;
                 if (indexp - 1 < 0) { QrFileTextBox.Text = TextList[indexp]; }
                 else
                 {
@@ -533,9 +575,18 @@ namespace QRCodeApp
             }
             else
             {
+                logger.Log("Invalid index.");
                 MessageBox.Show("Invalid index.");
             }
         }
+        private void SaveEditedFile_Click(object sender, EventArgs e)
+        {
+            if (this.curentFIle >= 0 && this.curentFIle <= TextList.Count && TextList.Count > 0 && QrFileTextBox.Text != "")
+            {
+                TextList[this.curentFIle] = QrFileTextBox.Text;
+            }
+        }
+
 
         private void AddNewTextFile_Click(object sender, EventArgs e)
         {
@@ -555,24 +606,24 @@ namespace QRCodeApp
         {
             throw new NotImplementedException();
         }
-        
+
 
         private void zoomIcon_Click(object sender, EventArgs e)
         {
             zoomFactor = Math.Max(0.1f, zoomFactor - 0.1f);
-            CameraViewPanel.AutoScrollPosition = new Point(200, 10* (int)zoomFactor);
+            CameraViewPanel.AutoScrollPosition = new Point(200, 10 * (int)zoomFactor);
 
-            Invalidate(); 
+            Invalidate();
         }
         private void MinusIcon_Click(object sender, EventArgs e)
         {
-            if(zoomFactor< 1.0f)
+            if (zoomFactor < 1.0f)
             {
-                zoomFactor += 0.1f; 
+                zoomFactor += 0.1f;
 
                 Invalidate();
             }
-            
+
         }
 
         private void textBox1_TextChanged(object sender, EventArgs e)
@@ -621,15 +672,23 @@ namespace QRCodeApp
         private void CreatFolderButton_Click(object sender, EventArgs e)
         {
             //the password:Base_108$
-            SubmitFolder submitFolder = new SubmitFolder(fNameTextBox.Text, descriptionTextBox.Text,passwordTextBox.Text, TextList, fileNamesArr);
+            SubmitFolder submitFolder = new SubmitFolder(fNameTextBox.Text, descriptionTextBox.Text, passwordTextBox.Text, TextList, fileNamesArr);
             if (submitFolder.CheckAndSaveNewFolder())
             {
                 MessageBox.Show("Saved successfully");
                 return;
             }
+            logger.Log("the content is not correct");
             MessageBox.Show("the content is not correct");
 
 
+
+        }
+
+        private void copyBtn_Click(object sender, EventArgs e)
+        {
+            Clipboard.SetText(string.IsNullOrEmpty(QrFileTextBox.Text) ? " " : QrFileTextBox.Text);
+            MessageBox.Show("content copied to clipboard!");
 
         }
     }

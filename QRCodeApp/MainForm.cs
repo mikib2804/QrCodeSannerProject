@@ -19,9 +19,9 @@ using QRCodeApp;
 using Microsoft.WindowsAPICodePack.Dialogs;
 namespace MyWinFormsApp
 {
-    public partial class FormCheckTwo : Form
+    public partial class MainForm : Form
     {
-        public FormCheckTwo()
+        public MainForm()
         {
             InitializeComponent();
             ClickAnimation();
@@ -49,6 +49,7 @@ namespace MyWinFormsApp
         private Button selectFolderButton;
         private Label ShowImageUpload;
         private Panel folderSelectPanel;
+        private Panel backgroundPanel;
 
 
         private void folderDisplay(object sender, EventArgs e)
@@ -110,7 +111,23 @@ namespace MyWinFormsApp
                 Anchor = AnchorStyles.None,
             };
 
-
+            backgroundPanel = new Panel
+            {
+                AllowDrop = true,
+                BackColor = Color.FromArgb(233, 233, 233),
+                ForeColor = Color.Black,
+                Location = new Point(3, 3),
+                Name = "folderSelectPanel",
+                Size = new Size(495, 283),
+                TabIndex = 0,
+                Margin = new Padding(
+               (mainGridPanel.ClientSize.Width - 500) / 2,  // Horizontal center
+               (mainGridPanel.ClientSize.Height - 500) / 2, // vertical center
+               0,  // Right padding
+               10  // Bottom padding
+               ),
+            };
+            roundedCorner(backgroundPanel);
             folderSelectPanel = new Panel
             {
                 AllowDrop = true,
@@ -127,18 +144,19 @@ namespace MyWinFormsApp
                 10  // Bottom padding
                 ),
             };
-            folderSelectPanel.Paint += (s, e) =>
-            {
-                int radius = 20;
-                GraphicsPath path = new GraphicsPath();
-                path.AddArc(0, 0, radius, radius, 180, 90); // Top-left corner
-                path.AddArc(folderSelectPanel.Width - radius, 0, radius, radius, 270, 90); // Top-right corner
-                path.AddArc(folderSelectPanel.Width - radius, folderSelectPanel.Height - radius, radius, radius, 0, 90); // Bottom-right corner
-                path.AddArc(0, folderSelectPanel.Height - radius, radius, radius, 90, 90); // Bottom-left corner
-                path.CloseAllFigures();
-                folderSelectPanel.Region = new Region(path);
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            };
+            //folderSelectPanel.Paint += (s, e) =>
+            //{
+            //    int radius = 20;
+            //    GraphicsPath path = new GraphicsPath();
+            //    path.AddArc(0, 0, radius, radius, 180, 90); // Top-left corner
+            //    path.AddArc(folderSelectPanel.Width - radius, 0, radius, radius, 270, 90); // Top-right corner
+            //    path.AddArc(folderSelectPanel.Width - radius, folderSelectPanel.Height - radius, radius, radius, 0, 90); // Bottom-right corner
+            //    path.AddArc(0, folderSelectPanel.Height - radius, radius, radius, 90, 90); // Bottom-left corner
+            //    path.CloseAllFigures();
+            //    folderSelectPanel.Region = new Region(path);
+            //    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            //};
+            roundedCorner(folderSelectPanel);
             folderSelectPanel.Paint += panel1_Paint;
             ShowImageUpload = new Label
             {
@@ -169,9 +187,10 @@ namespace MyWinFormsApp
                 AutoSize = true,
                 BackColor = Color.White,
                 Font = new Font("Segoe UI", 12F),
-                Location = new Point(168, 224),
+                Location = new Point(164, 224),
                 Name = "dropFilesLabel",
-                ForeColor = Color.Blue,
+                //ForeColor = Color.Blue,
+                ForeColor = Color.FromArgb(80, 114, 167),
                 Size = new Size(197, 28),
                 TabIndex = 2,
                 Text = "OR DROP FOLDER HERE",
@@ -179,13 +198,27 @@ namespace MyWinFormsApp
             folderSelectPanel.Controls.Add(dropFilesLabel);
             folderSelectPanel.Controls.Add(selectFolderButton);
             folderSelectPanel.Controls.Add(ShowImageUpload);
-
+            backgroundPanel.Controls.Add(folderSelectPanel);
             flowLayoutPanel.Controls.Add(mainGridPanel);
-            mainGridPanel.Controls.Add(folderSelectPanel);
+            mainGridPanel.Controls.Add(backgroundPanel);
 
 
         }
-
+        private void roundedCorner(Control control)
+        {
+            control.Paint += (s, e) =>
+            {
+                int radius = 20;
+                GraphicsPath path = new GraphicsPath();
+                path.AddArc(0, 0, radius, radius, 180, 90); // Top-left corner
+                path.AddArc(control.Width - radius, 0, radius, radius, 270, 90); // Top-right corner
+                path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90); // Bottom-right corner
+                path.AddArc(0, control.Height - radius, radius, radius, 90, 90); // Bottom-left corner
+                path.CloseAllFigures();
+                control.Region = new Region(path);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            };
+        }
         private void btnQrCreate(object sender, EventArgs e)//unused shit
         {
             string folderPath = "../../testQr/qrImage.jpg";
@@ -199,14 +232,6 @@ namespace MyWinFormsApp
         private void btnShowFiles(object sender, EventArgs e)
         {
             contentPanel.Controls.Clear();
-            // flowLayoutPanel.Controls.Clear();//fix it
-            GetListOfFiles FunctionFileObject = new GetListOfFiles("C:/misha/code_Scanner/QRCodeApp/obj");
-            FolderFilesList = FunctionFileObject.GetFilesFromFolder();
-            Console.WriteLine("folder read worked");
-            foreach (var file in FolderFilesList)
-            {
-                Console.WriteLine(file);
-            }
             CreateComponents(FolderFilesList);
             selectFolderButton.Click += folderDisplay;
 

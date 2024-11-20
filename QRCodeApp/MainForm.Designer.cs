@@ -6,7 +6,7 @@ using System.Windows.Forms;
 //using static MyWinFormsApp.FormMakeImgDisplay;
 namespace MyWinFormsApp
 {
-    partial class FormCheckTwo
+    partial class MainForm
     {
         private System.ComponentModel.IContainer components = null;
         private Button btnQrToText;
@@ -35,7 +35,7 @@ namespace MyWinFormsApp
 
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormCheckTwo));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             btnShowF_Files = new Button();
             btnShowQr = new Button();
             btnQrToText = new Button();
@@ -229,6 +229,7 @@ namespace MyWinFormsApp
             // 
             flowLayoutPanel.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             flowLayoutPanel.AutoScroll = true;
+            flowLayoutPanel.BackgroundImageLayout = ImageLayout.Zoom;
             flowLayoutPanel.Font = new Font("Segoe UI Symbol", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             flowLayoutPanel.ForeColor = Color.White;
             flowLayoutPanel.Location = new Point(184, 0);
